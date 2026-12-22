@@ -1,9 +1,9 @@
 {
-  "name": "hermes",
-  "productName": "Hermes",
+  "name": "dazai-agent",
+  "productName": "Dazai Agent",
   "private": true,
   "version": "0.0.0",
-  "description": "Native desktop shell for Hermes Agent.",
+  "description": "Native desktop shell for Dazai Agent.",
   "author": "Nous Research",
   "repository": {
     "type": "git",

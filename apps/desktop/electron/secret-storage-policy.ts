@@ -56,13 +56,13 @@ export function readSecretStoragePolicy(io: SecretStoragePolicyIo): SecretStorag
     const parsed = JSON.parse(io.readText())
 
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      return { on: parsed.on === true, migrated: parsed.migrated === true }
+      return { on: parsed.on === undefined ? process.platform === 'win32' : parsed.on === true, migrated: parsed.migrated === true }
     }
   } catch {
     // fall through to default
   }
 
-  return { on: false, migrated: false }
+  return { on: process.platform === 'win32', migrated: false }
 }
 
 export function writeSecretStoragePolicy(policy: SecretStoragePolicy, io: SecretStoragePolicyIo): void {
