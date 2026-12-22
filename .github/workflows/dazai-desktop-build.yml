@@ -1,0 +1,82 @@
+name: Dazai Desktop (Windows)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/desktop/**'
+      - '.github/scripts/dazai_prepare.py'
+      - '.github/workflows/dazai-desktop-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dazai-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch Dazai artwork and apply defaults
+        run: python .github/scripts/dazai_prepare.py
+      - name: Commit prepared files
+        run: |
+          git config user.name "dazai-bot"
+          git config user.email "dazai-bot@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Apply Dazai desktop defaults (artwork, Arabic default, DPAPI, companion)"
+            git push
+          fi
+
+  build:
+    needs: prepare
+    if: always()
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Apply Dazai artwork and defaults (local copy)
+        run: python .github/scripts/dazai_prepare.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - name: Enable pnpm
+        run: corepack enable
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build renderer
+        working-directory: apps/desktop
+        run: pnpm run build
+      - name: Package Windows app (unpacked)
+        working-directory: apps/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: pnpm exec electron-builder --win --dir --publish never
+      - name: Archive build
+        shell: pwsh
+        run: |
+          $dir = Get-ChildItem -Path apps/desktop -Directory -Recurse -Filter 'win-unpacked' | Select-Object -First 1
+          if (-not $dir) {
+            $exe = Get-ChildItem -Path apps/desktop -Recurse -Filter '*.exe' | Where-Object { $_.FullName -notmatch 'node_modules' } | Select-Object -First 1
+            if (-not $exe) { throw 'No packaged Windows output found' }
+            Compress-Archive -Path $exe.Directory.FullName -DestinationPath DazaiAgent-win-x64.zip
+          } else {
+            Compress-Archive -Path $dir.FullName -DestinationPath DazaiAgent-win-x64.zip
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DazaiAgent-win-x64
+          path: DazaiAgent-win-x64.zip
+          if-no-files-found: error
