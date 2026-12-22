@@ -6,4 +6,7 @@
 import { showBootFailure } from './lib/boot-failure'
 import { bootRenderer } from './lib/ui-preferences/boot'
 
-void bootRenderer(() => import('./main')).catch(showBootFailure)
+void bootRenderer(() => import('./main'))
+  .then(() => import('./dazai-companion/install'))
+  .then(mod => mod.installDazaiCompanion())
+  .catch(showBootFailure)

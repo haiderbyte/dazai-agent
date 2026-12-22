@@ -1,0 +1,130 @@
+/* «رفيق دزاي» — floating companion panel. Uses the app tokens with safe fallbacks. */
+.dazai-companion {
+  position: fixed;
+  inset-block-end: 18px;
+  inset-inline-start: 18px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.dazai-companion-stage {
+  position: relative;
+  pointer-events: auto;
+}
+
+.dazai-companion-face {
+  width: 92px;
+  height: 92px;
+  padding: 0;
+  border: 1px solid var(--ui-stroke-secondary, rgba(128, 128, 128, 0.35));
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--ui-bg-elevated, #1c1c1e);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  animation: dazai-breathe 4.2s ease-in-out infinite;
+  transition: transform 0.16s ease;
+}
+
+.dazai-companion-face:active {
+  transform: scale(0.94);
+}
+
+.dazai-companion-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dazai-companion-face.is-laugh,
+.dazai-companion-face.is-surprised {
+  animation: dazai-pop 0.9s ease-in-out infinite;
+}
+
+.dazai-companion-face.is-think {
+  animation: dazai-tilt 3.4s ease-in-out infinite;
+}
+
+.dazai-companion-bubble {
+  pointer-events: auto;
+  max-width: 200px;
+  padding: 6px 10px;
+  border: 1px solid var(--ui-stroke-secondary, rgba(128, 128, 128, 0.35));
+  border-radius: 12px;
+  background: var(--ui-bg-elevated, #1c1c1e);
+  color: var(--foreground, #f2f2f2);
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  animation: dazai-bubble-in 0.18s ease-out;
+}
+
+.dazai-companion-hide {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-end: -6px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--ui-stroke-secondary, rgba(128, 128, 128, 0.35));
+  border-radius: 50%;
+  background: var(--ui-bg-elevated, #1c1c1e);
+  color: var(--foreground, #f2f2f2);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.dazai-companion-stage:hover .dazai-companion-hide,
+.dazai-companion-hide:focus-visible {
+  opacity: 1;
+}
+
+.dazai-companion-chip {
+  position: fixed;
+  inset-block-end: 14px;
+  inset-inline-start: 14px;
+  z-index: 60;
+  padding: 4px 10px;
+  border: 1px solid var(--ui-stroke-secondary, rgba(128, 128, 128, 0.35));
+  border-radius: 999px;
+  background: var(--ui-bg-elevated, #1c1c1e);
+  color: var(--foreground, #f2f2f2);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+@keyframes dazai-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.015); }
+}
+
+@keyframes dazai-pop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes dazai-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-3deg); }
+}
+
+@keyframes dazai-bubble-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dazai-companion-face,
+  .dazai-companion-bubble {
+    animation: none;
+  }
+}
