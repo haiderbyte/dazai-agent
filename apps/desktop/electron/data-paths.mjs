@@ -3,6 +3,9 @@
 // under Node's type-stripping and therefore cannot import the app's
 // extensionless TypeScript directly). No Electron imports here; only node:path.
 //
+// Dazai Agent fork: the Windows home is %APPDATA%\DazaiAgent and the POSIX
+// home is ~/.dazai-agent (upstream used LOCALAPPDATA\hermes and ~/.hermes).
+//
 // data-paths.ts re-exports these names and adds the TypeScript-facing
 // `HermesHomeOptions` interface. Keep the two in lockstep: every behavior in
 // this file is exercised by data-paths.test.ts through the re-export.
@@ -26,10 +29,10 @@ function normalizeHermesHomeRoot(hermesHome, pathModule) {
 export function platformDefaultHermesHome(home, env = process.env, platform = process.platform) {
   const suffix = env.HERMES_DATA_DIR_SUFFIX || ''
   if (platform === 'win32') {
-    const base = (env.LOCALAPPDATA || '').trim() || path.win32.join(home, 'AppData', 'Local')
-    return path.win32.join(base, 'hermes') + suffix
+    const base = (env.APPDATA || '').trim() || path.win32.join(home, 'AppData', 'Roaming')
+    return path.win32.join(base, 'DazaiAgent') + suffix
   }
-  return path.posix.join(home, '.hermes') + suffix
+  return path.posix.join(home, '.dazai-agent') + suffix
 }
 
 export function resolveDesktopUserData(defaultPath, env = process.env) {
