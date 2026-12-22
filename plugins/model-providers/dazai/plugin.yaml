@@ -1,0 +1,5 @@
+name: dazai-provider
+kind: model-provider
+version: 1.0.0
+description: مزوّد دزاي عبر Cloudflare Worker (https://dazai-chat.dzarix34.workers.dev) بلا مفتاح
+author: haiderbyte
