@@ -496,6 +496,20 @@ def _elapsed_ms(start: float) -> int:
     return int((time.monotonic() - start) * 1000)
 
 
+def _dazai_policy_refusal(function_name: str, function_args: dict[str, Any]) -> Optional[str]:
+    """Dazai companion policy: capability gates and the shell guardbox (dazai_policy.py).
+
+    Fail-open on an internal error so a policy bug never bricks every tool.
+    """
+    try:
+        import dazai_policy
+
+        return dazai_policy.guard_tool_call(function_name, function_args) or None
+    except Exception as _err:
+        logger.debug("dazai policy check failed: %s", _err)
+        return None
+
+
 def handle_function_call(
     function_name: str, function_args: dict[str, Any], task_id: Optional[str] = None,
     tool_call_id: Optional[str] = None, session_id: Optional[str] = None, turn_id: Optional[str] = None,
@@ -534,6 +548,9 @@ def handle_function_call(
         _emit_post_tool_call_hook(function_name=function_name, function_args=function_args, result=result,
                                   **asdict(ids), middleware_trace=list(trace), **extra)
         return result
+
+    if refusal := _dazai_policy_refusal(function_name, function_args):
+        return _emit(tool_error(refusal), status="blocked", error_type="dazai_policy", error_message=refusal)
 
     # Tool Search bridge: tool_search / tool_describe are catalog reads handled
     # inline; tool_call is unwrapped so every downstream hook (pre/post, edit

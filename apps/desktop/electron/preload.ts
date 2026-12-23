@@ -321,6 +321,37 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
       return () => ipcRenderer.removeListener('hermes:quick-entry:late-result', listener)
     }
   },
+  dazai: {
+    getConfig: () => ipcRenderer.invoke('hermes:dazai:config:get'),
+    setConfig: patch => ipcRenderer.invoke('hermes:dazai:config:set', patch),
+    onConfigChanged: callback => {
+      const listener = (_event, payload) => callback(payload)
+      ipcRenderer.on('hermes:dazai:config-changed', listener)
+
+      return () => ipcRenderer.removeListener('hermes:dazai:config-changed', listener)
+    },
+    onAction: callback => {
+      const listener = (_event, payload) => callback(payload)
+      ipcRenderer.on('hermes:dazai:action', listener)
+
+      return () => ipcRenderer.removeListener('hermes:dazai:action', listener)
+    },
+    evaluateCommand: request => ipcRenderer.invoke('hermes:dazai:guardbox:evaluate', request),
+    approvalCurrent: () => ipcRenderer.invoke('hermes:dazai:approval:current'),
+    approvalDecide: (id, choice) => ipcRenderer.invoke('hermes:dazai:approval:decide', { id, choice }),
+    onApprovalRequest: callback => {
+      const listener = (_event, request) => callback(request)
+      ipcRenderer.on('hermes:dazai:approval-request', listener)
+
+      return () => ipcRenderer.removeListener('hermes:dazai:approval-request', listener)
+    },
+    diagnostics: () => ipcRenderer.invoke('hermes:dazai:diagnostics'),
+    openSettings: () => ipcRenderer.invoke('hermes:dazai:open-settings'),
+    openCompanion: () => ipcRenderer.invoke('hermes:dazai:companion:open'),
+    newChat: () => ipcRenderer.invoke('hermes:dazai:new-chat'),
+    removeApproval: (list, pattern) => ipcRenderer.invoke('hermes:dazai:approvals:remove', { list, pattern }),
+    addApproval: (list, pattern) => ipcRenderer.invoke('hermes:dazai:approvals:add', { list, pattern })
+  },
   getBootProgress: () => ipcRenderer.invoke('hermes:boot-progress:get'),
   getConnectionConfig: profile => ipcRenderer.invoke('hermes:connection-config:get', profile),
   transferSource: profile => ipcRenderer.invoke('hermes:transfer-source', profile),

@@ -926,6 +926,8 @@ declare global {
       // renderer can still open the FindBar when the OS compositor has
       // already grabbed the chord (#81727, e.g. Pop!_OS / GNOME).
       onOpenFindBarRequested?: (callback: () => void) => () => void
+      // Dazai companion: config, hotkeys, approvals and diagnostics (electron/dazai-companion-bridge.ts).
+      dazai?: DazaiDesktopBridge
     }
   }
 }
@@ -2104,4 +2106,61 @@ export interface HermesSelectPathsOptions {
 export interface BackendExit {
   code: number | null
   signal: string | null
+}
+
+
+export interface DazaiHotkeyStatus {
+  accelerator: string
+  error: 'invalid' | 'taken' | null
+  registered: boolean
+}
+
+export interface DazaiGuardEvaluation {
+  decision: 'allow' | 'deny' | 'prompt'
+  matched: string
+  messageAr: string
+  needsApproval: boolean
+  pattern: string
+  reasons: string[]
+  timeoutMs: number
+}
+
+export interface DazaiApprovalRequest {
+  command: string
+  createdAt?: number
+  cwd?: string
+  id: string
+  messageAr?: string
+  pattern: string
+  preset?: string
+  reasons?: string[]
+}
+
+export interface DazaiDiagnostics {
+  appVersion: string
+  configPath: string
+  electron: string
+  hermesHome: string
+  model: string | null
+  node: string
+  platform: string
+  provider: string | null
+  recentErrors: string[]
+}
+
+export interface DazaiDesktopBridge {
+  addApproval: (list: 'allow' | 'deny', pattern: string) => Promise<unknown>
+  approvalCurrent: () => Promise<DazaiApprovalRequest | null>
+  approvalDecide: (id: string, choice: 'always' | 'deny' | 'once') => Promise<{ ok: boolean }>
+  diagnostics: () => Promise<DazaiDiagnostics>
+  evaluateCommand: (request: { command: string; cwd?: string | null }) => Promise<DazaiGuardEvaluation>
+  getConfig: () => Promise<{ config: Record<string, unknown>; hotkeys: Record<string, DazaiHotkeyStatus> }>
+  newChat: () => Promise<{ ok: boolean }>
+  onAction: (callback: (payload: { action: string }) => void) => () => void
+  onApprovalRequest: (callback: (request: DazaiApprovalRequest) => void) => () => void
+  onConfigChanged: (callback: (snapshot: { config: { muted?: boolean } }) => void) => () => void
+  openCompanion: () => Promise<{ ok: boolean }>
+  openSettings: () => Promise<{ ok: boolean }>
+  removeApproval: (list: 'allow' | 'deny', pattern: string) => Promise<unknown>
+  setConfig: (patch: Record<string, unknown>) => Promise<{ config: Record<string, unknown>; hotkeys: Record<string, DazaiHotkeyStatus> }>
 }

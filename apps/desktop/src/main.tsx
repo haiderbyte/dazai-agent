@@ -127,6 +127,12 @@ if (winParam === 'overlay') {
   void import('./app/quick-entry/quick-entry-root').then(({ mountQuickEntry }) => mountQuickEntry())
 } else if (winParam === 'wake') {
   void import('./app/wake-indicator/wake-indicator-root').then(({ mountWakeIndicator }) => mountWakeIndicator())
+} else if (winParam === 'dazai-companion') {
+  void import('./app/dazai-companion/companion-root').then(({ mountDazaiCompanionWindow }) => mountDazaiCompanionWindow())
+} else if (winParam === 'dazai-settings') {
+  void import('./app/dazai-settings/dazai-settings-root').then(({ mountDazaiSettings }) => mountDazaiSettings())
+} else if (winParam === 'dazai-approval') {
+  void import('./app/dazai-approval/approval-root').then(({ mountDazaiApproval }) => mountDazaiApproval())
 } else {
   // CSS animations do not inherit Chromium's JS-loop pause policy. Mirror the
   // main window's visibility state to :root so decorative infinite

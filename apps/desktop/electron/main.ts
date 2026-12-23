@@ -413,6 +413,7 @@ import { isMediaCapturePermission } from './media-capture-permission'
 import { createMediaProtocolHandler, MEDIA_PROTOCOL, mediaProtocolDownloadName } from './media-protocol'
 import { fetchLocalMedia } from './media-range'
 import { createMinimizeToTray } from './minimize-to-tray'
+import { type DazaiCompanionBridge, createDazaiCompanionBridge } from './dazai-companion-bridge'
 import {
   createNativeAccessTokenCoordinator,
   type NativeAccessTokenOptions,
@@ -11299,6 +11300,7 @@ const minimizeToTray = createMinimizeToTray({
   isQuittingForHandoff: () => isQuittingForHandoff,
   log: rememberLog
 })
+let dazaiBridge: DazaiCompanionBridge | null = null
 registerLocalGatewayService({ log: rememberLog, resolveBackend: resolveHermesBackend, cwd: resolveHermesCwd, home: HERMES_HOME,
   parentEnv: () => profileBackendParentEnv({ hermesHome: HERMES_HOME, profile: 'default' }), routeFor: id => windowConnectionRoutes.get(id),
   remoteRouteFor })
@@ -12649,6 +12651,7 @@ function createWindow(bootRenderer?: { index: string; missing: string[] } | null
 
   const createdMainWindow = mainWindow
   minimizeToTray.registerWindow(createdMainWindow, { closeToTray: true })
+  dazaiBridge?.attachMainWindow(createdMainWindow)
   registerChatWindow(createdMainWindow)
   const defaultRoute = desktopProfilePreferences.getDefault()
 
@@ -16874,6 +16877,32 @@ app.whenReady().then(async () => {
       }
     }
   })
+  dazaiBridge = createDazaiCompanionBridge({
+    appVersion: () => app.getVersion(),
+    getMainWindow: () => mainWindow,
+    hermesHome: HERMES_HOME,
+    iconPath: getAppIconPath,
+    log: rememberLog,
+    preloadPath: PRELOAD_PATH,
+    quitApp: () => app.quit(),
+    recentLogs: () => hermesLog.slice(-200),
+    rendererUrl: bootRendererUrl,
+    showMainWindow: () => {
+      const win = mainWindow
+      if (!win || win.isDestroyed()) {
+        return
+      }
+      if (win.isMinimized()) {
+        win.restore()
+      }
+      if (process.platform === 'win32') {
+        win.setSkipTaskbar(false)
+      }
+      win.show()
+      win.focus()
+    }
+  })
+  dazaiBridge.start()
 
   if (IS_MAC) {
     const reposition = () => wakeIndicatorController.reposition()
