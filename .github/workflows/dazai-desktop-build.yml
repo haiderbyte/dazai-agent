@@ -6,10 +6,13 @@ on:
     paths:
       - 'apps/desktop/**'
       - '.github/scripts/dazai_prepare.py'
+      - '.github/scripts/dazai_model.py'
+      - '.github/scripts/dazai_rebrand.py'
       - '.github/scripts/dazai_v02_patch.py'
+      - 'tests/check_no_hermes.py'
+      - 'tests/test_dazai_policy.py'
       - 'pnpm-workspace.yaml'
       - 'dazai_policy.py'
-      - 'tests/test_dazai_policy.py'
       - 'tools/calls.py'
       - '.github/workflows/dazai-desktop-build.yml'
   workflow_dispatch:
@@ -29,12 +32,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Fetch Dazai artwork, Iki model and apply defaults
-        run: python .github/scripts/dazai_prepare.py
-      - name: Apply Dazai 0.2.0 source patches (tray, hotkeys, permissions, guardbox, diagnostics)
-        run: python .github/scripts/dazai_v02_patch.py
-      - name: Test Dazai policy module
-        run: python tests/test_dazai_policy.py
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
@@ -42,7 +39,22 @@ jobs:
         run: |
           npm install -g pnpm@12.15.0
           pnpm --version
-      - name: Update pnpm lockfile for Dazai 0.3.0 dependencies
+      - name: Prepare (Dazai character model, 0.2.0 patches, 0.3.2 rebrand)
+        run: |
+          set -e
+          if [ -f .dazai-rebranded ]; then
+            echo "already rebranded: skipping legacy prepare patches"
+          else
+            python -m pip install --quiet --disable-pip-version-check numpy pillow
+            python .github/scripts/dazai_prepare.py
+            python .github/scripts/dazai_v02_patch.py
+            python .github/scripts/dazai_rebrand.py
+          fi
+      - name: Check the old brand is gone from app texts
+        run: python tests/check_no_hermes.py
+      - name: Test Dazai policy module
+        run: python tests/test_dazai_policy.py
+      - name: Refresh pnpm lockfile after package-name changes
         run: pnpm install --lockfile-only --no-frozen-lockfile
       - name: Commit prepared files
         run: |
@@ -50,7 +62,7 @@ jobs:
           git config user.email "dazai-bot@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Apply Dazai desktop defaults, 0.3.0 avatar model and lockfile [skip ci]"
+            git commit -m "Apply Dazai Agent 0.3.2: Dazai character model, full rebrand (no Hermes in app), lockfile [skip ci]"
             git push
           fi
 
@@ -65,10 +77,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Apply Dazai artwork, Iki model and defaults (local copy)
-        run: python .github/scripts/dazai_prepare.py
-      - name: Apply Dazai 0.2.0 source patches (local copy)
-        run: python .github/scripts/dazai_v02_patch.py
+      - name: Check the old brand is gone from app texts
+        run: python tests/check_no_hermes.py
       - uses: actions/setup-node@v4
         with:
           node-version: '26'

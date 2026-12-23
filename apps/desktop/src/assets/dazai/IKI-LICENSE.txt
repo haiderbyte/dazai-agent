@@ -20,5 +20,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Applies to @ikijs/engine, @ikijs/format (npm) and the bundled stella.iki sample
-model from https://github.com/zeikar/iki.
+Applies to @ikijs/engine and @ikijs/format (npm) from https://github.com/zeikar/iki.
+The bundled dazai.iki model is the owner's own Dazai artwork, built from the
+owner's mascot images by .github/scripts/dazai_model.py (not the Iki sample).
