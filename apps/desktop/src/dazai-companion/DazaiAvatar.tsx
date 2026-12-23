@@ -1,7 +1,11 @@
-// Animated 2D anime avatar for «رفيق دزاي»: renders the Iki model on a WebGL2
-// canvas (transparent background), idles (blink / breath / gaze / hair),
-// follows the mouse pointer, lip-syncs to active TTS and switches expressions
-// with the companion mood. Falls back to the image companion on any failure.
+// Animated 2D anime avatar for «رفيق دزاي»: renders the 0.4.0 head-only Iki
+// model on a WebGL2 canvas (transparent background). It stays "alive" with
+// irregular blinking, wandering gaze that follows the pointer and eases back,
+// calm breathing, breeze-driven hair physics, an eye-sparkle pulse on replies
+// and expressions, a brow lift while talking, occasional soft expressions,
+// and pointer hover/click reactions. Falls back to the image companion on any
+// failure. Respects prefers-reduced-motion and drops to a low frame rate
+// while idle.
 
 import { useEffect, useRef } from 'react'
 
@@ -20,8 +24,7 @@ interface DazaiAvatarProps {
   onReady: () => void
 }
 
-// Model expression per companion mood (Iki's auto-rigged defaults);
-// «think» uses the model's Thinking loop instead.
+// Model expression per companion mood; «think» uses the model's Thinking loop.
 const MOOD_EXPRESSION: Record<DazaiMood, string | null> = {
   angry: 'angry',
   cry: 'sad',
@@ -37,10 +40,20 @@ const MOOD_MOTION: Partial<Record<DazaiMood, string>> = {
   laugh: 'Bounce'
 }
 
-const FRAME_MS = 1000 / 30
+const FRAME_MS_ACTIVE = 1000 / 30
+const FRAME_MS_IDLE = 1000 / 15
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
+}
+
+function rand(min: number, max: number): number {
+  return min + Math.random() * (max - min)
+}
+
+function smoothstep(t: number): number {
+  const c = clamp(t, 0, 1)
+  return c * c * (3 - 2 * c)
 }
 
 /** Approximate lip-sync amplitude (0..1) while TTS is speaking. */
@@ -61,6 +74,7 @@ export function DazaiAvatar({ mood, onFallback, onReady }: DazaiAvatarProps) {
   const onFallbackRef = useRef(onFallback)
   const onReadyRef = useRef(onReady)
   const applyMoodRef = useRef<((next: DazaiMood) => void) | null>(null)
+  const sparkleRef = useRef(0)
 
   useEffect(() => {
     moodRef.current = mood
@@ -91,11 +105,30 @@ export function DazaiAvatar({ mood, onFallback, onReady }: DazaiAvatarProps) {
     let paused = document.hidden
     let mouth = 0
     let lastDraw = 0
+    let lastNow = 0
     let hasGaze = false
     let reducedUntil = 0
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
     let reduced = media.matches
     const pointer = { active: false, x: 0, y: 0 }
+
+    // --- life-state -------------------------------------------------------
+    const paramValues = new Map<string, number>()
+    let blinkStart = -1
+    let nextBlinkAt = 1.4
+    let pendingDoubleBlinkAt = -1
+    let gazeX = 0
+    let gazeY = 0
+    let gazeTargetX = 0
+    let gazeTargetY = 0
+    let nextWanderAt = 1.5
+    let sparkle = 0
+    let browTalk = 0
+    let nextAutoAt = 6
+    let autoExprId: string | null = null
+    let autoExprUntil = 0
+    let lastHoverAt = -10
+    let lastClickAt = -10
 
     const fail = (reason: string) => {
       if (cancelled || fallbackRef.current) {
@@ -125,7 +158,7 @@ export function DazaiAvatar({ mood, onFallback, onReady }: DazaiAvatarProps) {
       onFallbackRef.current(reason)
     }
 
-    const applyMood = (next: DazaiMood) => {
+    const applyMoodExpression = (next: DazaiMood) => {
       if (!motion) {
         return
       }
@@ -148,12 +181,48 @@ export function DazaiAvatar({ mood, onFallback, onReady }: DazaiAvatarProps) {
           motion.stopExpression()
         }
       }
+    }
+
+    const applyMood = (next: DazaiMood) => {
+      if (!motion) {
+        return
+      }
+
+      applyMoodExpression(next)
 
       const clip = MOOD_MOTION[next]
 
       if (clip) {
         motion.playMotion(clip, 0)
       }
+
+      if (next === 'happy' || next === 'laugh' || next === 'surprised') {
+        sparkle = Math.max(sparkle, 0.85)
+      }
+    }
+
+    const playSoftGesture = (kind: 'smile' | 'tilt' | 'perk', now: number) => {
+      if (!motion) {
+        return
+      }
+
+      if (kind === 'smile') {
+        if (motion.playExpression('smile')) {
+          autoExprId = 'smile'
+          autoExprUntil = now / 1000 + 2.4
+        }
+      } else if (kind === 'tilt') {
+        motion.playMotion('Tilt', 0)
+        autoExprUntil = now / 1000 + 1.5
+      } else {
+        motion.playMotion('Perk', 0)
+        autoExprUntil = now / 1000 + 1.3
+      }
+    }
+
+    const triggerSparkle = (amount = 1) => {
+      sparkleRef.current = Math.max(sparkleRef.current, amount)
+      sparkle = Math.max(sparkle, amount)
     }
 
     const drawFrame = (now: number) => {
@@ -161,12 +230,104 @@ export function DazaiAvatar({ mood, onFallback, onReady }: DazaiAvatarProps) {
         return
       }
 
+      const t = now / 1000
+      const dt = lastNow > 0 ? clamp((now - lastNow) / 1000, 0, 0.25) : 0.016
+      lastNow = now
+
       if (pointer.active) {
         motion.setGazeTarget(pointer.x, pointer.y)
         hasGaze = true
       } else if (hasGaze) {
         motion.clearGazeTarget()
         hasGaze = false
+      }
+
+      // ---- life timers (skipped under reduced motion) ---------------------
+      let blinkAmt = 0
+
+      if (!reduced) {
+        // breathing: calm 4.2s cycle
+        const breath = 0.5 + 0.5 * Math.sin((now / 4200) * Math.PI * 2 - Math.PI / 2)
+
+        // irregular blink (occasional double blink)
+        if (pendingDoubleBlinkAt > 0 && t >= pendingDoubleBlinkAt && blinkStart < 0) {
+          blinkStart = t
+          pendingDoubleBlinkAt = -1
+        }
+
+        if (blinkStart < 0 && t >= nextBlinkAt) {
+          blinkStart = t
+          nextBlinkAt = t + rand(2.0, 6.2)
+
+          if (Math.random() < 0.18) {
+            pendingDoubleBlinkAt = t + rand(0.24, 0.34)
+          }
+        }
+
+        if (blinkStart >= 0) {
+          const p = (t - blinkStart) / 0.17
+          blinkAmt = p < 0.45 ? smoothstep(p / 0.45) : 1 - smoothstep((p - 0.45) / 0.55)
+
+          if (p >= 1) {
+            blinkStart = -1
+            blinkAmt = 0
+          }
+        }
+
+        // gaze: follow pointer, otherwise wander and ease back
+        if (pointer.active) {
+          gazeTargetX = clamp(pointer.x, -1, 1)
+          gazeTargetY = clamp(pointer.y, -1, 1)
+        } else {
+          if (t >= nextWanderAt) {
+            if (Math.random() < 0.35) {
+              gazeTargetX = 0
+              gazeTargetY = 0
+            } else {
+              gazeTargetX = rand(-0.45, 0.45)
+              gazeTargetY = rand(-0.3, 0.4)
+            }
+            nextWanderAt = t + rand(1.8, 5.2)
+          }
+        }
+
+        const ease = 1 - Math.exp(-dt * (pointer.active ? 9 : 2.6))
+        gazeX += (gazeTargetX - gazeX) * ease
+        gazeY += (gazeTargetY - gazeY) * ease
+
+        // brow lift while talking
+        const speakingNow =
+          speakingRef.current || (typeof window.speechSynthesis !== 'undefined' && window.speechSynthesis.speaking)
+        const browTarget = speakingNow ? 0.5 + 0.35 * Math.sin(t * 3.7) : 0
+        browTalk += (browTarget - browTalk) * (1 - Math.exp(-dt * 8))
+
+        // sparkle decay
+        sparkle = Math.max(0, sparkle * Math.exp(-dt * 4.2), sparkleRef.current)
+        sparkleRef.current = Math.max(0, sparkleRef.current * Math.exp(-dt * 4.2))
+
+        // occasional soft expression when idle
+        if (autoExprUntil > 0 && t >= autoExprUntil) {
+          autoExprUntil = 0
+
+          if (autoExprId) {
+            autoExprId = null
+            applyMoodExpression(moodRef.current)
+          }
+        }
+
+        if (!speakingNow && autoExprUntil === 0 && t >= nextAutoAt) {
+          const roll = Math.random()
+          playSoftGesture(roll < 0.4 ? 'smile' : roll < 0.72 ? 'perk' : 'tilt', now)
+          nextAutoAt = t + rand(8, 16)
+        }
+
+        // expose breath for the model's translateY binding (written below)
+        paramValues.set('__breathHost', breath)
+      } else {
+        blinkAmt = 0
+        browTalk = 0
+        gazeX = 0
+        gazeY = 0
       }
 
       motion.update(now)
@@ -181,7 +342,32 @@ export function DazaiAvatar({ mood, onFallback, onReady }: DazaiAvatarProps) {
         mouth = 0
       }
 
-      // Host-owned signal: write AFTER update() so it wins over expressions.
+      // ---- host-owned signals (written AFTER update() so they win) --------
+      const baseEyeL = paramValues.get('ParamEyeLOpen') ?? 1
+      const baseEyeR = paramValues.get('ParamEyeROpen') ?? 1
+      const blinkKeep = 1 - blinkAmt
+
+      player.setParameter('ParamEyeLOpen', baseEyeL * blinkKeep)
+      player.setParameter('ParamEyeROpen', baseEyeR * blinkKeep)
+
+      if (!reduced) {
+        const baseGazeX = paramValues.get('ParamEyeBallX') ?? 0
+        const baseGazeY = paramValues.get('ParamEyeBallY') ?? 0
+        const pull = pointer.active ? 1 : 0.55
+        player.setParameter('ParamEyeBallX', clamp(baseGazeX * (pointer.active ? 0 : 1) + gazeX * pull, -1, 1))
+        player.setParameter('ParamEyeBallY', clamp(baseGazeY * (pointer.active ? 0 : 1) + gazeY * pull, -1, 1))
+
+        const baseBreath = paramValues.get('ParamBreath') ?? 0
+        const hostBreath = paramValues.get('__breathHost') ?? 0
+        player.setParameter('ParamBreath', Math.max(baseBreath, hostBreath))
+
+        const baseBrow = paramValues.get('ParamBrowTalk') ?? 0
+        player.setParameter('ParamBrowTalk', clamp(baseBrow + browTalk, 0, 1))
+
+        const baseSparkle = paramValues.get('ParamEyeSparkle') ?? 0
+        player.setParameter('ParamEyeSparkle', clamp(baseSparkle + sparkle, 0, 1))
+      }
+
       player.setParameter(standardParameter.MouthOpen, mouth)
       player.renderFrame()
     }
@@ -212,7 +398,16 @@ export function DazaiAvatar({ mood, onFallback, onReady }: DazaiAvatarProps) {
         return
       }
 
-      if (now - lastDraw >= FRAME_MS - 0.5) {
+      // low frame rate when idle; 30 fps while talking, hovering or gesturing
+      const busy =
+        speakingRef.current ||
+        pointer.active ||
+        autoExprUntil > now / 1000 ||
+        blinkStart >= 0 ||
+        sparkle > 0.05
+      const frameMs = busy ? FRAME_MS_ACTIVE : FRAME_MS_IDLE
+
+      if (now - lastDraw >= frameMs - 0.5) {
         lastDraw = now
         drawFrame(now)
       }
@@ -238,13 +433,66 @@ export function DazaiAvatar({ mood, onFallback, onReady }: DazaiAvatarProps) {
 
     const onPointerLeave = () => {
       pointer.active = false
+      // ease back toward the centre, then resume wandering
+      gazeTargetX = 0
+      gazeTargetY = 0
+      nextWanderAt = performance.now() / 1000 + rand(1.2, 2.4)
+    }
+
+    const onCanvasEnter = () => {
+      if (reduced || !motion) {
+        return
+      }
+
+      const t = performance.now() / 1000
+
+      if (t - lastHoverAt < 3) {
+        return
+      }
+
+      lastHoverAt = t
+      triggerSparkle(0.6)
+
+      if (!motion.playMotion('Perk', 0)) {
+        motion.playMotion('Tilt', 0)
+      }
+    }
+
+    const onCanvasDown = () => {
+      if (reduced || !motion) {
+        return
+      }
+
+      const t = performance.now() / 1000
+
+      if (t - lastClickAt < 1.5) {
+        return
+      }
+
+      lastClickAt = t
+      triggerSparkle(1)
+
+      if (motion.playExpression('smile')) {
+        autoExprId = 'smile'
+        autoExprUntil = t + 1.8
+      }
+
+      if (!motion.playMotion('Bounce', 0)) {
+        motion.playMotion('Perk', 0)
+      }
     }
 
     const onSpeech = (event: Event) => {
       const detail = (event as CustomEvent<{ speaking?: boolean }>).detail
 
       if (detail && typeof detail.speaking === 'boolean') {
+        const wasSpeaking = speakingRef.current
         speakingRef.current = detail.speaking
+
+        if (detail.speaking && !wasSpeaking) {
+          // a reply starts: quick glint so the avatar "wakes up" to speak
+          triggerSparkle(0.9)
+        }
       }
     }
 
@@ -295,6 +543,8 @@ export function DazaiAvatar({ mood, onFallback, onReady }: DazaiAvatarProps) {
     document.addEventListener('visibilitychange', onVisibility)
     media.addEventListener('change', onMotionPreference)
     canvas.addEventListener('webglcontextlost', onContextLost)
+    canvas.addEventListener('pointerenter', onCanvasEnter)
+    canvas.addEventListener('pointerdown', onCanvasDown)
 
     const resizeObserver =
       typeof ResizeObserver === 'undefined'
@@ -371,12 +621,16 @@ export function DazaiAvatar({ mood, onFallback, onReady }: DazaiAvatarProps) {
         motion = new engine.IkiMotion(
           model,
           id => instance.getParameter(id),
-          (id, value) => instance.setParameter(id, value)
+          (id, value) => {
+            paramValues.set(id, value)
+            instance.setParameter(id, value)
+          }
         )
 
         motion.update(performance.now())
         applyMood(moodRef.current)
         ready = true
+        triggerSparkle(0.8) // wake-up glint
         reportAvatarReady()
         onReadyRef.current()
         lastDraw = performance.now()
@@ -405,6 +659,8 @@ export function DazaiAvatar({ mood, onFallback, onReady }: DazaiAvatarProps) {
       document.removeEventListener('visibilitychange', onVisibility)
       media.removeEventListener('change', onMotionPreference)
       canvas.removeEventListener('webglcontextlost', onContextLost)
+      canvas.removeEventListener('pointerenter', onCanvasEnter)
+      canvas.removeEventListener('pointerdown', onCanvasDown)
       resizeObserver?.disconnect()
 
       const current = player
