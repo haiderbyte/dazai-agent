@@ -1,0 +1,381 @@
+/* Companion Settings — self-contained Arabic RTL styling with the app's tokens fallback. */
+html[data-dazai-window='settings'],
+html[data-dazai-window='settings'] body,
+html[data-dazai-window='settings'] #root {
+  height: 100%;
+  margin: 0;
+  background: var(--background, #151517);
+  color: var(--foreground, #f2f2f2);
+}
+
+.dazai-settings {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 22px 26px 30px;
+  font-family: system-ui, 'Segoe UI', Tahoma, sans-serif;
+  line-height: 1.6;
+}
+
+.dazai-settings * {
+  box-sizing: border-box;
+}
+
+.dazai-settings-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.dazai-settings-header h1 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.dazai-settings-header p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.72;
+}
+
+.dazai-saved {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.15);
+  color: #86efac;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.dazai-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  padding-bottom: 8px;
+}
+
+.dazai-tab {
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  opacity: 0.78;
+}
+
+.dazai-tab.is-active {
+  background: rgba(128, 128, 128, 0.16);
+  border-color: rgba(128, 128, 128, 0.35);
+  opacity: 1;
+}
+
+.dazai-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dazai-panel-hint {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.dazai-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dazai-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.dazai-row strong {
+  display: block;
+  font-size: 14px;
+}
+
+.dazai-row span {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.dazai-switch {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  flex: none;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.2);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.dazai-switch-knob {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #d4d4d8;
+  transition: transform 0.15s ease;
+}
+
+.dazai-switch.is-on {
+  background: rgba(74, 222, 128, 0.45);
+}
+
+.dazai-switch.is-on .dazai-switch-knob {
+  transform: translateX(-18px);
+  background: #f4f4f5;
+}
+
+.dazai-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.dazai-preset {
+  text-align: right;
+  padding: 12px 14px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.dazai-preset strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.dazai-preset span {
+  font-size: 12px;
+  opacity: 0.72;
+  line-height: 1.6;
+}
+
+.dazai-preset.is-active {
+  border-color: #86efac;
+  background: rgba(74, 222, 128, 0.12);
+}
+
+.dazai-approvals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.dazai-approvals h2,
+.dazai-tester h2 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.dazai-muted {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.dazai-chip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dazai-chip-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.dazai-chip-list code {
+  direction: ltr;
+  font-size: 12px;
+}
+
+.dazai-chip-list button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.dazai-tester-row {
+  display: flex;
+  gap: 8px;
+}
+
+.dazai-field input,
+.dazai-tester input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}
+
+.dazai-tester input {
+  flex: 1;
+}
+
+.dazai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.dazai-field small {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.dazai-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dazai-settings button {
+  font-family: inherit;
+}
+
+.dazai-panel button:not(.dazai-switch):not(.dazai-tab):not(.dazai-preset) {
+  padding: 7px 14px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.12);
+  color: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dazai-panel button.is-primary {
+  background: rgba(74, 222, 128, 0.2);
+  border-color: #86efac;
+}
+
+.dazai-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+
+.dazai-eval {
+  margin: 0;
+  font-size: 12px;
+}
+
+.dazai-eval.is-allow {
+  color: #86efac;
+}
+
+.dazai-eval.is-prompt {
+  color: #fcd34d;
+}
+
+.dazai-eval.is-deny {
+  color: #fca5a5;
+}
+
+.dazai-diag-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dazai-diag-head h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.dazai-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.dazai-facts div {
+  padding: 10px 12px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 12px;
+}
+
+.dazai-facts dt {
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.dazai-facts dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  word-break: break-word;
+}
+
+.dazai-settings h3 {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+.dazai-errors {
+  margin: 0;
+  padding: 10px 12px;
+  max-height: 240px;
+  overflow: auto;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.dazai-settings-empty {
+  padding: 40px 0;
+  text-align: center;
+  opacity: 0.7;
+}
