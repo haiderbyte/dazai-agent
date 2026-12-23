@@ -1,0 +1,29 @@
+{
+  "generator": "dazai_model.py@0.4.1",
+  "parts": 26,
+  "parameters": 34,
+  "expressions": [
+    "smile",
+    "laugh",
+    "angry",
+    "sad",
+    "surprised",
+    "nervous",
+    "think"
+  ],
+  "motions": [
+    "Nod",
+    "Shake",
+    "Tilt",
+    "Flinch",
+    "Bounce",
+    "Droop",
+    "Perk"
+  ],
+  "loops": [
+    "Idle",
+    "Thinking",
+    "Listening",
+    "Talking"
+  ]
+}
