@@ -43,11 +43,11 @@ it('a staged media chip rides prompt.submit attachments; a queued (mime-less) on
 it("a remote owner's stream verdict wins: an audio-only .mp4 is staged as audio, not video", async () => {
   const dir = await mkdtemp(join(tmpdir(), 'media-stage-'))
   const clip = join(dir, 'voice.mp4')
-  const saved = { cwd: process.env.HERMES_CWD, url: process.env.HERMES_TUI_GATEWAY_URL }
+  const saved = { cwd: process.env.DAZAI_CWD, url: process.env.DAZAI_TUI_GATEWAY_URL }
 
   await writeFile(clip, 'audio-only mp4 bytes')
-  process.env.HERMES_TUI_GATEWAY_URL = 'ws://owner.invalid'
-  process.env.HERMES_CWD = dir
+  process.env.DAZAI_TUI_GATEWAY_URL = 'ws://owner.invalid'
+  process.env.DAZAI_CWD = dir
 
   const gw = { request: async () => ({ attached: true, kind: 'audio', path: '/owner/media/voice.mp4' }) }
 
@@ -56,7 +56,7 @@ it("a remote owner's stream verdict wins: an audio-only .mp4 is staged as audio,
 
     expect(staged).toMatchObject({ kind: 'audio', mime: 'audio/mp4', path: '/owner/media/voice.mp4' })
   } finally {
-    for (const [key, value] of [['HERMES_CWD', saved.cwd], ['HERMES_TUI_GATEWAY_URL', saved.url]] as const) {
+    for (const [key, value] of [['DAZAI_CWD', saved.cwd], ['DAZAI_TUI_GATEWAY_URL', saved.url]] as const) {
       value === undefined ? delete process.env[key] : (process.env[key] = value)
     }
 

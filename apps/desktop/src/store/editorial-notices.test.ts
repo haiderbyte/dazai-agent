@@ -28,7 +28,7 @@ const notice = (overrides: Record<string, unknown> = {}) => ({
   category: 'article',
   headline: 'A field guide to agents',
   id: 'guide',
-  section: 'from-hermes',
+  section: 'from-dazai',
   ...overrides
 })
 
@@ -36,13 +36,13 @@ describe('editorial links', () => {
   it.each([
     'https://nousresearch.com/blog',
     'https://www.nousresearch.com/blog',
-    'https://hermesagent.com/blog/guide',
-    'https://docs.hermesagent.com/guide',
+    'https://github.com/haiderbyte/dazai-agent/blog/guide',
+    'https://docs.github.com/haiderbyte/dazai-agent/guide',
     'https://x.com/nousresearch',
     'https://twitter.com/nousresearch',
     'https://github.com/NousResearch',
-    'https://discord.gg/hermes',
-    'https://discord.com/invite/hermes'
+    'https://discord.gg/dazai',
+    'https://discord.com/invite/dazai'
   ])('allows %s', url => {
     expect(sanitizeEditorialNoticeUrl(url)).toBe(new URL(url).toString())
   })
@@ -51,21 +51,21 @@ describe('editorial links', () => {
     'javascript:alert(1)',
     'data:text/html,<script>alert(1)</script>',
     'http://nousresearch.com/blog',
-    'https://user:pass@hermesagent.com/blog',
+    'https://user:pass@github.com/haiderbyte/dazai-agent/blog',
     'https://nousresearch.com.evil.example/blog',
     'https://github.com.evil.example/NousResearch',
-    'https://evil.example/hermes',
+    'https://evil.example/dazai',
     'https://constructor/x',
     'https://__proto__/x',
     'https://nousresearch.com:8443/',
-    '//hermesagent.com/blog',
+    '//github.com/haiderbyte/dazai-agent/blog',
     'not a url'
   ])('refuses %s', url => {
     expect(sanitizeEditorialNoticeUrl(url)).toBeNull()
   })
 
   it('keeps sanitizePortalNoticeUrl strictly Portal-only for the #167739 notices', () => {
-    expect(sanitizePortalNoticeUrl('https://hermesagent.com/blog/guide')).toBeNull()
+    expect(sanitizePortalNoticeUrl('https://github.com/haiderbyte/dazai-agent/blog/guide')).toBeNull()
   })
 })
 
@@ -74,19 +74,19 @@ describe('sanitizing a delivery', () => {
     expect(
       sanitizeEditorialNotice({
         category: 'intro',
-        headline: '  Meet Hermes  ',
+        headline: '  Meet Dazai  ',
         id: 'intro-1',
         publishedAt: '2026-12-01T09:00:00Z',
-        sourceLabel: '  Hermes blog ',
+        sourceLabel: '  Dazai blog ',
         summary: 'A short line'
       })
     ).toEqual({
       category: 'intro',
-      headline: 'Meet Hermes',
+      headline: 'Meet Dazai',
       id: 'intro-1',
       publishedAt: '2026-12-01T09:00:00.000Z',
-      section: 'from-hermes',
-      sourceLabel: 'Hermes blog',
+      section: 'from-dazai',
+      sourceLabel: 'Dazai blog',
       summary: 'A short line'
     })
   })
@@ -113,7 +113,7 @@ describe('sanitizing a delivery', () => {
     })
     expect(
       sanitizeEditorialNotice(
-        notice({ cta: { destination: 'https://hermesagent.com/blog/guide', external: true, label: 'Read' } })
+        notice({ cta: { destination: 'https://github.com/haiderbyte/dazai-agent/blog/guide', external: true, label: 'Read' } })
       )?.cta
     ).toMatchObject({ external: true })
   })

@@ -7,7 +7,7 @@ author: Willard Moore
 license: MIT
 category: communication
 metadata:
-  hermes:
+  dazai:
     tags: [communication, decision-making, proposals, trade-offs]
 ---
 

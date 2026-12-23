@@ -1,4 +1,4 @@
-import { DEFAULT_REASONING_EFFORT } from '@hermes/shared'
+import { DEFAULT_REASONING_EFFORT } from '@dazai/shared'
 import { describe, expect, it } from 'vitest'
 
 import {

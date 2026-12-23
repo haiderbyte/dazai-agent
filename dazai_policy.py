@@ -2,8 +2,8 @@
 approval prompt.
 
 Reads the same ``dazai-companion.json`` the Electron settings window writes
-(under HERMES_HOME). Kept to the standard library so it can be unit-tested
-without the Hermes environment. Every entry point fails open on an internal
+(under DAZAI_HOME). Kept to the standard library so it can be unit-tested
+without the Dazai environment. Every entry point fails open on an internal
 error: a policy bug must not brick every tool.
 """
 
@@ -87,8 +87,8 @@ _STT_TOOLS = {"stt", "speech_to_text", "transcribe", "voice_input", "listen"}
 _config_cache: dict[str, Any] = {"key": None, "config": None}
 
 
-def hermes_home() -> Path:
-    home = os.environ.get("HERMES_HOME")
+def dazai_home() -> Path:
+    home = os.environ.get("DAZAI_HOME")
     if home:
         return Path(home).expanduser()
     if sys.platform.startswith("win"):
@@ -97,14 +97,14 @@ def hermes_home() -> Path:
             candidate = Path(appdata) / "DazaiAgent"
             if candidate.exists():
                 return candidate
-    return Path.home() / ".hermes"
+    return Path.home() / ".dazai"
 
 
 def config_path() -> Path:
     override = os.environ.get("DAZAI_COMPANION_CONFIG")
     if override:
         return Path(override).expanduser()
-    return hermes_home() / CONFIG_FILE_NAME
+    return dazai_home() / CONFIG_FILE_NAME
 
 
 def _deep_merge(base: dict[str, Any], raw: Any) -> dict[str, Any]:
@@ -299,7 +299,7 @@ def request_approval(command: str, pattern: str, cwd: Optional[str], evaluation:
 
     Returns "once", "always", "deny" or "timeout". Without a live desktop
     bridge (CLI runs) it returns "unavailable" so the caller leaves the
-    decision to Hermes' own approval gate instead of hanging.
+    decision to Dazai' own approval gate instead of hanging.
     """
     if os.environ.get("DAZAI_APPROVAL_PROMPT", "1") == "0":
         return "unavailable"
@@ -394,7 +394,7 @@ def guard_tool_call(tool_name: str, args: Optional[dict[str, Any]]) -> Optional[
         return f"🚫 رفض المستخدم تشغيل الأمر: {command[:200]}"
     if choice == "timeout":
         return f"⏳ انتهت مهلة انتظار الموافقة على تشغيل الأمر: {command[:200]}"
-    # No desktop bridge (CLI / server runs): leave approval to Hermes' own gate.
+    # No desktop bridge (CLI / server runs): leave approval to Dazai' own gate.
     return None
 
 

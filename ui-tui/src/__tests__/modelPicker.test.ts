@@ -1,7 +1,7 @@
 import { PassThrough } from 'stream'
 
-import { renderSync } from '@hermes/ink'
-import type { ModelOptionProvider } from '@hermes/shared/gateway-events'
+import { renderSync } from '@dazai/ink'
+import type { ModelOptionProvider } from '@dazai/shared/gateway-events'
 import React from 'react'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 

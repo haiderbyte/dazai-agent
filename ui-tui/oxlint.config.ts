@@ -9,7 +9,7 @@ export default defineConfig(
     },
     overrides: [
       {
-        files: ['packages/hermes-ink/**/*.{ts,tsx}'],
+        files: ['packages/dazai-ink/**/*.{ts,tsx}'],
         rules: {
           'typescript/consistent-type-imports': 'off',
           'no-constant-condition': 'off',

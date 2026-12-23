@@ -18,9 +18,9 @@ const gatewayMocks = vi.hoisted(() => ({
   setGatewayState: vi.fn()
 }))
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/dazai', () => ({
   setApiRequestConnection: vi.fn(),
-  HermesGateway: class {
+  DazaiGateway: class {
     connectionState = 'closed'
     constructor() {
       gatewayMocks.constructions += 1
@@ -62,7 +62,7 @@ const agentConn = {
 }
 
 function installDesktop(): void {
-  ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+  ;(window as unknown as { dazaiDesktop: unknown }).dazaiDesktop = {
     getConnection: vi.fn(async () => agentConn),
     getConnectionFor: vi.fn(async () => agentConn)
   }
@@ -78,7 +78,7 @@ beforeEach(() => {
 afterEach(() => {
   closeSecondaryGateways()
   vi.clearAllMocks()
-  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as unknown as { dazaiDesktop?: unknown }).dazaiDesktop
 })
 
 describe('bot-relay gateway retention (#93594)', () => {

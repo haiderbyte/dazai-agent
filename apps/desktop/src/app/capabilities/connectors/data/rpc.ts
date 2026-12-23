@@ -5,10 +5,10 @@ import type {
   ConnectorErrorReason,
   RpcMethods,
   ToolsChange
-} from '@hermes/shared'
-import { JsonRpcGatewayError } from '@hermes/shared'
+} from '@dazai/shared'
+import { JsonRpcGatewayError } from '@dazai/shared'
 
-import { getApiRequestConnection, type ProfileScope } from '@/hermes'
+import { getApiRequestConnection, type ProfileScope } from '@/dazai'
 import { requestGatewayForAgent } from '@/store/gateway'
 
 export type { ConnectorErrorReason }

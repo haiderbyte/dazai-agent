@@ -1,4 +1,4 @@
-import type { PromptRecheckDetachedHoldResult } from '@hermes/shared'
+import type { PromptRecheckDetachedHoldResult } from '@dazai/shared'
 import { useEffect, useRef, useState } from 'react'
 
 import { getOlderSessionMessages } from '@/api/sessions'
@@ -6,7 +6,7 @@ import { parseMaybeObject, toolCallFailed } from '@/components/assistant-ui/tool
 import { StatusRow } from '@/components/chat/status-row'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import type { HermesGateway } from '@/hermes'
+import type { DazaiGateway } from '@/dazai'
 import { useI18n } from '@/i18n'
 import { type ChatMessage, chatMessageText, toChatMessages } from '@/lib/chat-messages'
 import { Clock, Pause } from '@/lib/icons'
@@ -17,7 +17,7 @@ import { knownOwnerForSession, requestForOwnedSession } from '@/store/session-st
 
 interface WorkerPauseProps {
   admissionId: string
-  gateway?: HermesGateway | null
+  gateway?: DazaiGateway | null
   hold: NonNullable<QueuedPromptEntry['detachedHold']>
   queueKey: string
   sessionId: string

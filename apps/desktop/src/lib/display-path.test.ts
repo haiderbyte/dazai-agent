@@ -4,7 +4,7 @@ import { displayPath, displayProfilePath, normalizeDisplayPath, pathLeaf } from 
 
 describe('displayPath', () => {
   it('collapses a macOS home prefix to ~', () => {
-    expect(displayPath('/Users/brooklyn/www/hermes-agent')).toBe('~/www/hermes-agent')
+    expect(displayPath('/Users/brooklyn/www/dazai-agent')).toBe('~/www/dazai-agent')
     expect(displayPath('/Users/brooklyn')).toBe('~')
   })
 
@@ -40,24 +40,24 @@ describe('displayPath', () => {
 
 describe('pathLeaf', () => {
   it('returns the last segment', () => {
-    expect(pathLeaf('/Users/me/www/hermes-agent')).toBe('hermes-agent')
-    expect(pathLeaf('~/www/hermes-agent')).toBe('hermes-agent')
+    expect(pathLeaf('/Users/me/www/dazai-agent')).toBe('dazai-agent')
+    expect(pathLeaf('~/www/dazai-agent')).toBe('dazai-agent')
     expect(pathLeaf('/')).toBe('/')
   })
 })
 
 describe('displayProfilePath', () => {
   it('collapses the home the profile folder lives under, wherever that is', () => {
-    expect(displayProfilePath('/srv/sandbox/home/.hermes')).toBe('~/.hermes')
-    expect(displayProfilePath('/srv/sandbox/home/.hermes/profiles/ops')).toBe('~/.hermes/profiles/ops')
-    expect(displayProfilePath('C:\\Users\\me\\.hermes')).toBe('~/.hermes')
+    expect(displayProfilePath('/srv/sandbox/home/.dazai')).toBe('~/.dazai')
+    expect(displayProfilePath('/srv/sandbox/home/.dazai/profiles/ops')).toBe('~/.dazai/profiles/ops')
+    expect(displayProfilePath('C:\\Users\\me\\.dazai')).toBe('~/.dazai')
   })
 
   it('keeps every character of a dotted path', () => {
-    expect(displayProfilePath('/home/me/.cache/x/.hermes-custom')).toBe('~/.cache/x/.hermes-custom')
+    expect(displayProfilePath('/home/me/.cache/x/.dazai-custom')).toBe('~/.cache/x/.dazai-custom')
   })
 
-  it('leaves a custom HERMES_HOME outside a home untouched', () => {
-    expect(displayProfilePath('/opt/hermes')).toBe('/opt/hermes')
+  it('leaves a custom DAZAI_HOME outside a home untouched', () => {
+    expect(displayProfilePath('/opt/dazai')).toBe('/opt/dazai')
   })
 })

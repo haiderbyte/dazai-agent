@@ -13,7 +13,7 @@ import pytest
 from approval import context as approval_context
 from approval import gate
 from approval import preapproved
-from hermes_cli import config as hermes_config
+from dazai_cli import config as dazai_config
 from tui_gateway import server
 
 SID, KEY = "approvals-live-sid", "approvals-live-key"
@@ -21,12 +21,12 @@ SID, KEY = "approvals-live-sid", "approvals-live-key"
 
 @pytest.fixture
 def live_chat(monkeypatch):
-    for name in ("HERMES_CRON_SESSION", "HERMES_YOLO_MODE", "HERMES_INTERACTIVE", "HERMES_EXEC_ASK"):
+    for name in ("DAZAI_CRON_SESSION", "DAZAI_YOLO_MODE", "DAZAI_INTERACTIVE", "DAZAI_EXEC_ASK"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("HERMES_GATEWAY_SESSION", "1")
+    monkeypatch.setenv("DAZAI_GATEWAY_SESSION", "1")
     monkeypatch.setattr(gate, "_YOLO_MODE_FROZEN", False)
     monkeypatch.setattr(approval_context, "_get_approval_config", lambda: {"mode": "manual", "timeout": 5})
-    monkeypatch.setattr(hermes_config, "set_config_value", lambda *a: pytest.fail("the profile was written"))
+    monkeypatch.setattr(dazai_config, "set_config_value", lambda *a: pytest.fail("the profile was written"))
     monkeypatch.setattr(server, "_slash_worker_for", lambda *a, **k: pytest.fail("/approvals reached the slash worker"))
     monkeypatch.setattr(server, "_session_uses_compute_host", lambda *a, **k: False)
     monkeypatch.setattr(server, "broadcast_session_info", lambda *a, **k: None)

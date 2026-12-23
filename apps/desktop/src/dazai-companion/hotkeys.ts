@@ -36,7 +36,7 @@ function toggleVoiceInput(): void {
 
 /** Subscribe once to the main process's companion actions. Safe to call in any window. */
 export function installDazaiHotkeyBridge(): void {
-  const api = window.hermesDesktop?.dazai
+  const api = window.dazaiDesktop?.dazai
 
   if (installed || !api) {
     return

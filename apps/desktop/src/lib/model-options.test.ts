@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { getGlobalModelOptions } from '@/hermes'
+import { getGlobalModelOptions } from '@/dazai'
 import { queryClient } from '@/lib/query-client'
 
 import {
@@ -13,9 +13,9 @@ import {
   requestModelOptions
 } from './model-options'
 
-const globalOptions = { model: 'hermes-4', provider: 'nous', providers: [] }
+const globalOptions = { model: 'dazai-4', provider: 'nous', providers: [] }
 
-vi.mock('@/hermes', () => ({
+vi.mock('@/dazai', () => ({
   getGlobalModelOptions: vi.fn(() => Promise.resolve(globalOptions))
 }))
 
@@ -49,12 +49,12 @@ describe('requestModelOptions', () => {
   })
 
   it('recovers an empty gateway catalog through profile-scoped REST without replacing the session selection', async () => {
-    const gatewayPayload = { model: 'hermes-local', provider: 'hermes-local' }
+    const gatewayPayload = { model: 'dazai-local', provider: 'dazai-local' }
 
     const restPayload = {
       model: 'profile-default',
       provider: 'openai-codex',
-      providers: [{ models: ['hermes-local'], name: 'Hermes Local vLLM', slug: 'hermes-local' }]
+      providers: [{ models: ['dazai-local'], name: 'Dazai Local vLLM', slug: 'dazai-local' }]
     }
 
     const gateway = {
@@ -65,8 +65,8 @@ describe('requestModelOptions', () => {
 
     await expect(requestModelOptions({ gateway: gateway as never, sessionId: 'session-1' })).resolves.toEqual({
       ...restPayload,
-      model: 'hermes-local',
-      provider: 'hermes-local'
+      model: 'dazai-local',
+      provider: 'dazai-local'
     })
 
     expect(getGlobalModelOptions).toHaveBeenCalledWith({ explicitOnly: true })
@@ -92,9 +92,9 @@ describe('requestModelOptions', () => {
 
   it('recovers through profile-scoped REST when the gateway catalog request fails', async () => {
     const restPayload = {
-      model: 'hermes-local',
-      provider: 'hermes-local',
-      providers: [{ models: ['hermes-local'], name: 'Hermes Local vLLM', slug: 'hermes-local' }]
+      model: 'dazai-local',
+      provider: 'dazai-local',
+      providers: [{ models: ['dazai-local'], name: 'Dazai Local vLLM', slug: 'dazai-local' }]
     }
 
     const gateway = {
@@ -122,7 +122,7 @@ describe('requestModelOptions', () => {
   })
 
   it('keeps the gateway result when both catalog paths have no selectable models', async () => {
-    const gatewayPayload = { model: 'hermes-local', provider: 'hermes-local', providers: [] }
+    const gatewayPayload = { model: 'dazai-local', provider: 'dazai-local', providers: [] }
 
     const gateway = {
       request: vi.fn(() => Promise.resolve(gatewayPayload))
@@ -206,7 +206,7 @@ describe('requestModelOptions', () => {
   })
 
   it('keeps an empty owner-routed catalog instead of replacing it from ambient REST', async () => {
-    const ownerPayload = { model: 'berry-local', provider: 'hermes-local', providers: [] }
+    const ownerPayload = { model: 'berry-local', provider: 'dazai-local', providers: [] }
 
     const request = vi.fn(() => Promise.resolve(ownerPayload)) as unknown as <T>(
       method: string,

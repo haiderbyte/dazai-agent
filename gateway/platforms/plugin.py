@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
 
 class PluginAdapter(BasePlatformAdapter):
-    """The gateway's side of a plugin transport. Hermes builds it; plugins implement `PlatformAdapter`."""
+    """The gateway's side of a plugin transport. Dazai builds it; plugins implement `PlatformAdapter`."""
 
     def __init__(self, config: PlatformConfig, platform: Platform, transport: PlatformAdapter) -> None:
         super().__init__(config, platform)

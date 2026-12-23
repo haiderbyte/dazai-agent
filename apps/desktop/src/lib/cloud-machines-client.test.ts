@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import type { HermesApiRequest } from '@/global'
+import type { DazaiApiRequest } from '@/global'
 
 import { CloudRestError, cloudRestError, createCloudMachinesClient, ROUTE_MISSING_CODE } from './cloud-machines-client'
 
@@ -29,10 +29,10 @@ const wireSnapshot = {
   self: { machineId: 'm1' }
 }
 
-function fakeApi(answer: (request: HermesApiRequest) => unknown) {
-  return vi.fn(async (request: HermesApiRequest) => answer(request)) as unknown as (<T>(
-    request: HermesApiRequest
-  ) => Promise<T>) & { mock: { calls: [HermesApiRequest][] } }
+function fakeApi(answer: (request: DazaiApiRequest) => unknown) {
+  return vi.fn(async (request: DazaiApiRequest) => answer(request)) as unknown as (<T>(
+    request: DazaiApiRequest
+  ) => Promise<T>) & { mock: { calls: [DazaiApiRequest][] } }
 }
 
 describe('createCloudMachinesClient', () => {
@@ -67,7 +67,7 @@ describe('createCloudMachinesClient', () => {
   it('turns a refused route into its code and minimum balance, across an IPC prefix', async () => {
     const api = fakeApi(() => {
       throw new Error(
-        'Error invoking remote method \'hermes:api\': Error: 402: {"detail":{"code":"insufficient_balance","message":"Low","minBalanceUsd":5}}'
+        'Error invoking remote method \'dazai:api\': Error: 402: {"detail":{"code":"insufficient_balance","message":"Low","minBalanceUsd":5}}'
       )
     })
     const client = createCloudMachinesClient({ api })

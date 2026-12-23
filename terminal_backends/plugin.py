@@ -12,8 +12,8 @@ from agent.terminal_env_provider import (
     ShellScript,
     TerminalEnvironment,
 )
-from hermes_cli.plugin_host_wire import restore
-from hermes_cli.plugin_isolation import HOST_PROCESS_ENV
+from dazai_cli.plugin_host_wire import restore
+from dazai_cli.plugin_isolation import HOST_PROCESS_ENV
 from terminal_backends.environment import BaseEnvironment
 from terminal_backends.local import LocalEnvironment
 
@@ -74,7 +74,7 @@ class TransportShell(BaseEnvironment):
 
 @dataclass(frozen=True, slots=True)
 class SandboxOpening:
-    """``HostSandbox.open`` inside the plugin host: Hermes starts the shell around the hosted sandbox."""
+    """``HostSandbox.open`` inside the plugin host: Dazai starts the shell around the hosted sandbox."""
 
     sandbox: HostSandbox
     cwd: str
@@ -83,7 +83,7 @@ class SandboxOpening:
     persistent: bool
 
     def execute(self, *args: object, **kwargs: object) -> dict[str, object]:
-        raise RuntimeError("This shell starts in Hermes: return the opened environment from create_environment")
+        raise RuntimeError("This shell starts in Dazai: return the opened environment from create_environment")
 
     def get_temp_dir(self) -> str:
         return self.scratch
@@ -111,7 +111,7 @@ def open_transport(backend: ScriptBackend, cwd: str, timeout: int, scratch: str,
 
 
 def leave_plugin_host(env: object) -> SandboxOpening:
-    """In the plugin host: the environment a provider created, as it crosses to Hermes. Any other environment
+    """In the plugin host: the environment a provider created, as it crosses to Dazai. Any other environment
     is cleaned up here and refused, so a sandbox it started does not outlive the refusal."""
     if isinstance(env, SandboxOpening):
         return env
@@ -126,7 +126,7 @@ def leave_plugin_host(env: object) -> SandboxOpening:
 
 
 def hosted_shell(opened: object) -> SandboxedShell:
-    """The shell Hermes runs for a hosted provider's ``HostSandbox.open``, the sandbox calls going to the host."""
+    """The shell Dazai runs for a hosted provider's ``HostSandbox.open``, the sandbox calls going to the host."""
     opening = restore(opened, SandboxOpening)
     if not isinstance(opening, SandboxOpening) or not isinstance(opening.sandbox, HostSandbox):
         raise ValueError(HOSTED_REFUSAL.format(what=f"A {type(opened).__name__} environment"))

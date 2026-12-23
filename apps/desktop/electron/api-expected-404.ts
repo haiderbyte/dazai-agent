@@ -1,6 +1,6 @@
-// The `hermes:api` expected-404 seam.
+// The `dazai:api` expected-404 seam.
 //
-// Electron logs "Error occurred in handler for 'hermes:api'" with a full stack
+// Electron logs "Error occurred in handler for 'dazai:api'" with a full stack
 // trace for every rejected `ipcMain.handle` invoke, and offers no way to opt a
 // handler out. Desktop's session resolution is a deliberate probe ladder
 // (`resolveStoredSession`: cache -> active backend -> each other profile), so a

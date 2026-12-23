@@ -19,7 +19,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
-  Object.assign(window, { hermesDesktop: undefined })
+  Object.assign(window, { dazaiDesktop: undefined })
   window.document.body.replaceChildren()
 })
 
@@ -29,7 +29,7 @@ function installUndoBridge() {
   const active = vi.fn()
 
   Object.assign(window, {
-    hermesDesktop: {
+    dazaiDesktop: {
       onUndoShortcut: (callback: (source?: 'menu') => void) => {
         requested = callback
 

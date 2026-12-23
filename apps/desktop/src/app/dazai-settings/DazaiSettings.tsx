@@ -65,7 +65,7 @@ interface Diagnostics {
   appVersion: string
   configPath: string
   electron: string
-  hermesHome: string
+  dazaiHome: string
   model: string | null
   node: string
   platform: string
@@ -110,7 +110,7 @@ function hotkeyErrorText(status: HotkeyStatus | undefined): string {
 }
 
 export function DazaiSettings() {
-  const api = typeof window !== 'undefined' ? window.hermesDesktop?.dazai : undefined
+  const api = typeof window !== 'undefined' ? window.dazaiDesktop?.dazai : undefined
   const [tab, setTab] = useState<TabId>('permissions')
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [savedNote, setSavedNote] = useState('')
@@ -203,7 +203,7 @@ export function DazaiSettings() {
     }
 
     try {
-      const gateway = await window.hermesDesktop?.gatewayService?.get()
+      const gateway = await window.dazaiDesktop?.gatewayService?.get()
       const enabled = Boolean((gateway as { enabled?: boolean } | undefined)?.enabled)
       setRuntime({ gateway: enabled ? 'مفعّل' : 'غير مفعّل' })
     } catch {
@@ -246,7 +246,7 @@ export function DazaiSettings() {
     try {
       await navigator.clipboard.writeText(diagnosticsText)
     } catch {
-      await window.hermesDesktop?.writeClipboard?.(diagnosticsText)
+      await window.dazaiDesktop?.writeClipboard?.(diagnosticsText)
     }
 
     setCopied(true)
@@ -404,7 +404,7 @@ export function DazaiSettings() {
               <button
                 onClick={() => {
                   void api
-                    .evaluateCommand({ command: testCommand, cwd: diagnostics?.hermesHome })
+                    .evaluateCommand({ command: testCommand, cwd: diagnostics?.dazaiHome })
                     .then(result => setEvaluation(result))
                     .catch(() => setEvaluation(null))
                 }}

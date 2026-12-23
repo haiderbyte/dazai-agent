@@ -27,10 +27,10 @@ def server():
     import tui_gateway.server_requests
     import tui_gateway.transport
     with patch.dict("sys.modules", {
-        "hermes_constants": MagicMock(get_hermes_home=MagicMock(return_value="/tmp/hermes_test")),
-        "hermes_cli.env_loader": MagicMock(),
-        "hermes_cli.banner": MagicMock(),
-        "hermes_state": MagicMock(),
+        "dazai_constants": MagicMock(get_dazai_home=MagicMock(return_value="/tmp/dazai_test")),
+        "dazai_cli.env_loader": MagicMock(),
+        "dazai_cli.banner": MagicMock(),
+        "dazai_state": MagicMock(),
     }):
         import importlib
         mod = importlib.import_module("tui_gateway.server")

@@ -9,7 +9,7 @@ import pytest
 
 
 def _agent(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("DAZAI_HOME", str(tmp_path))
     from run_agent import AIAgent
     return AIAgent(api_key="k", base_url="https://inference-api.nousresearch.com/v1", provider="nous",
                    api_mode="chat_completions", model="anthropic/claude-fable-5.1", session_id="t", platform="cli",

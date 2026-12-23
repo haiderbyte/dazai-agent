@@ -1,4 +1,4 @@
-import type { AutomationBlueprint, CronJob, CronJobCreatePayload, CronJobUpdates } from '@/hermes'
+import type { AutomationBlueprint, CronJob, CronJobCreatePayload, CronJobUpdates } from '@/dazai'
 
 import {
   cronEditorUpdates,

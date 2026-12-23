@@ -8,14 +8,14 @@ never invokes. The notice fires only when checkpoints are enabled AND the store 
 
 import os
 
-import hermes_yaml as yaml
+import dazai_yaml as yaml
 
-from hermes_constants import get_hermes_home
+from dazai_constants import get_dazai_home
 from agent.checkpoints.manager import CheckpointManager
 from agent.checkpoints.maintenance import checkpoint_footprint_notice
 
 def _write_config(enabled: bool, cap_mb: int) -> None:
-    home = get_hermes_home()
+    home = get_dazai_home()
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text(
         yaml.safe_dump({"checkpoints": {"enabled": enabled, "max_total_size_mb": cap_mb}}), encoding="utf-8")

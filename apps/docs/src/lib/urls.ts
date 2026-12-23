@@ -1,5 +1,5 @@
-export const SITE_URL = 'https://hermesagent.com';
-export const LEGACY_SITE_URL = 'https://hermes-agent.nousresearch.com';
+export const SITE_URL = 'https://github.com/haiderbyte/dazai-agent';
+export const LEGACY_SITE_URL = 'https://dazai-agent.nousresearch.com';
 export const DOCS_BASE_PATH = '/docs';
 export const LOCALES = ['en', 'zh-Hans'] as const;
 

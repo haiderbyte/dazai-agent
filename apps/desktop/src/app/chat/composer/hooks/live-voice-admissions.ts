@@ -1,4 +1,4 @@
-import { randomUuid } from '@hermes/shared'
+import { randomUuid } from '@dazai/shared'
 import { useEffect, useRef } from 'react'
 
 import { observeCanonicalAdmissions } from '@/api/canonical-protocol'
@@ -206,7 +206,7 @@ export function useLiveVoiceAdmissions(
 ) {
   const turnStartsRef = useRef<TurnStart[]>([])
 
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- a log of turn starts the listener fills, not an atom mirror
+  // eslint-disable-next-line dazai-desktop/no-atom-mirrored-ref -- a log of turn starts the listener fills, not an atom mirror
   useEffect(() => {
     const starts: TurnStart[] = []
     turnStartsRef.current = starts

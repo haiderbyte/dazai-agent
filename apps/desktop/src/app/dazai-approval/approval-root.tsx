@@ -37,7 +37,7 @@ function presetLabel(preset?: string): string {
 }
 
 function DazaiApprovalPrompt() {
-  const api = (window.hermesDesktop?.dazai as unknown as DazaiApi | undefined) ?? undefined
+  const api = (window.dazaiDesktop?.dazai as unknown as DazaiApi | undefined) ?? undefined
   const [request, setRequest] = useState<ApprovalRequest | null>(null)
   const [busy, setBusy] = useState(false)
 

@@ -225,7 +225,7 @@ def _undispatched_steer_rows(agent) -> list:
     return vars(agent).setdefault("_steer_undispatched_rows", [])
 
 
-_STEER_STAGE_KEY = "_hermes_steer_stage_id"
+_STEER_STAGE_KEY = "_dazai_steer_stage_id"
 
 
 def _is_row_unpersisted(row: dict) -> bool:
@@ -370,7 +370,7 @@ def notify_steer_drained(agent: Any, steer_text: str, stage: Literal["before_req
     """Tell ``on_steer_drained`` observers which steer text the turn just appended as a user row.
     Observers only: the row is already in place and a failing plugin never affects it."""
     try:
-        from hermes_cli import lifecycle
+        from dazai_cli import lifecycle
         if not lifecycle.has_hook("on_steer_drained"):
             return
         lifecycle.invoke_hook(
@@ -537,7 +537,7 @@ class InterruptControlMixin:
             self._pending_redirect = None
             vars(self).pop("_pending_redirect_parts", None)
 
-        # Codex watches a private interrupt event rather than Hermes' per-thread flag.
+        # Codex watches a private interrupt event rather than Dazai' per-thread flag.
         _request_interrupt = _ic_codex_method(self, "request_interrupt")
         if _request_interrupt is not None:
             try:

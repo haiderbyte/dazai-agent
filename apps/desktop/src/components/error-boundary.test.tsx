@@ -322,7 +322,7 @@ describe('ErrorBoundary portal teardown recovery', () => {
 })
 
 describe('RootErrorFallback classic recovery', () => {
-  const SHELL_KEY = 'hermes.desktop.agentShell.v1'
+  const SHELL_KEY = 'dazai.desktop.agentShell.v1'
   let stopSync: (() => void) | undefined
   let resetChoice: (() => void) | undefined
 
@@ -412,16 +412,16 @@ describe('RootErrorFallback classic recovery', () => {
 
   it('keeps self-drawn window controls reachable on crash when custom window controls are enabled', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    const desktopWindow = window as unknown as { hermesDesktop?: Window['hermesDesktop'] }
-    const originalDesktop = desktopWindow.hermesDesktop
+    const desktopWindow = window as unknown as { dazaiDesktop?: Window['dazaiDesktop'] }
+    const originalDesktop = desktopWindow.dazaiDesktop
     const close = vi.fn()
     const minimize = vi.fn()
     const toggleMaximize = vi.fn()
 
     try {
-      desktopWindow.hermesDesktop = {
+      desktopWindow.dazaiDesktop = {
         windowControls: { close, custom: true, minimize, toggleMaximize }
-      } as unknown as Window['hermesDesktop']
+      } as unknown as Window['dazaiDesktop']
 
       const Bomb = makeBomb({ error: new Error('fatal render crash') })
 
@@ -435,9 +435,9 @@ describe('RootErrorFallback classic recovery', () => {
       expect(close).toHaveBeenCalledExactlyOnceWith()
       first.unmount()
 
-      desktopWindow.hermesDesktop = {
+      desktopWindow.dazaiDesktop = {
         windowControls: { close, custom: false, minimize, toggleMaximize }
-      } as unknown as Window['hermesDesktop']
+      } as unknown as Window['dazaiDesktop']
 
       render(
         <RootErrorBoundary>
@@ -448,9 +448,9 @@ describe('RootErrorFallback classic recovery', () => {
       expect(screen.queryByRole('button', { name: 'Close window' })).toBeNull()
     } finally {
       if (originalDesktop) {
-        desktopWindow.hermesDesktop = originalDesktop
+        desktopWindow.dazaiDesktop = originalDesktop
       } else {
-        delete desktopWindow.hermesDesktop
+        delete desktopWindow.dazaiDesktop
       }
     }
   })

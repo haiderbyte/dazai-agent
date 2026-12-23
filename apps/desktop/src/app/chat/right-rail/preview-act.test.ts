@@ -104,7 +104,7 @@ describe('actOnActivePreview (drive_preview tool)', () => {
     } finally {
       rect.mockRestore()
       document.body.replaceChildren()
-      delete (window as unknown as { __hermesActHolder?: unknown }).__hermesActHolder
+      delete (window as unknown as { __dazaiActHolder?: unknown }).__dazaiActHolder
     }
   })
 
@@ -122,7 +122,7 @@ describe('actOnActivePreview (drive_preview tool)', () => {
 
     cleanups.push(
       registerPreviewScriptRunner(tabId, async code => {
-        if (code.includes('hermes-focus-probe')) {
+        if (code.includes('dazai-focus-probe')) {
           return JSON.stringify({ focused: true, success: true, tag: 'INPUT' })
         }
 
@@ -168,7 +168,7 @@ describe('actOnActivePreview (drive_preview tool)', () => {
 
     cleanups.push(
       registerPreviewScriptRunner(tabId, async code => {
-        if (code.includes('hermes-focus-probe')) {
+        if (code.includes('dazai-focus-probe')) {
           return JSON.stringify({ focused: focus.focused, success: true, tag: focus.tag ?? 'BODY' })
         }
 
@@ -316,7 +316,7 @@ describe('actOnActivePreview (drive_preview tool)', () => {
 
     cleanups.push(
       registerPreviewScriptRunner(tabId, async code =>
-        code.includes('hermes-focus-probe')
+        code.includes('dazai-focus-probe')
           ? JSON.stringify({ focused: true, success: true, tag: 'INPUT' })
           : code.includes('document.activeElement')
             ? JSON.stringify({ success: true, field: true, len: fieldLen })
@@ -412,7 +412,7 @@ describe('actOnActivePreview (drive_preview tool)', () => {
       registerPreviewScriptRunner(
         tabId,
         async code =>
-          code.includes('hermes-focus-probe')
+          code.includes('dazai-focus-probe')
             ? JSON.stringify({ focused: true, success: true, tag: 'INPUT' })
             : code.includes('"kind":"locate"')
               ? JSON.stringify({
@@ -421,9 +421,9 @@ describe('actOnActivePreview (drive_preview tool)', () => {
                   success: true,
                   typable: true
                 })
-              : !code.includes('__hermesAct') && code.includes('getOwnPropertyDescriptor')
+              : !code.includes('__dazaiAct') && code.includes('getOwnPropertyDescriptor')
                 ? JSON.stringify({ success: true }) // the direct-set fallback succeeded (no preamble)
-                : !code.includes('__hermesAct') && code.includes('document.activeElement')
+                : !code.includes('__dazaiAct') && code.includes('document.activeElement')
                   ? JSON.stringify({ success: true, field: true, len: 4 }) // field-state read
                   : JSON.stringify({ elements: [], hit: { tag: 'INPUT', trusted: true }, success: true }) // finish trip
       )
@@ -564,7 +564,7 @@ describe('actOnActivePreview (drive_preview tool)', () => {
       registerPreviewScriptRunner(tabId, async code =>
         code.includes('"kind":"locate"')
           ? JSON.stringify({ acted: 'looking at button "Save"', point: { x: 12, y: 8 }, success: true })
-          : JSON.stringify({ elements: [], hit: { tag: 'HERMES-WATCH', trusted: true }, success: true })
+          : JSON.stringify({ elements: [], hit: { tag: 'DAZAI-WATCH', trusted: true }, success: true })
       )
     )
     cleanups.push(registerPreviewInput(tabId, { focus: vi.fn(), send: vi.fn() }))
@@ -650,7 +650,7 @@ describe('actOnActivePreview (drive_preview tool)', () => {
       raf.mockRestore()
       rect.mockRestore()
       document.body.replaceChildren()
-      delete (window as unknown as { __hermesActHolder?: unknown }).__hermesActHolder
+      delete (window as unknown as { __dazaiActHolder?: unknown }).__dazaiActHolder
     }
   })
 

@@ -21,14 +21,14 @@ test('group approvals stay per profile and never offer the ambient profile mode 
   const sandbox = createCoreSandbox('approval-mode')
   const receipt = path.join(sandbox.root, 'command-receipt')
   fs.writeFileSync(receipt, 'synthetic approval probe', { mode: 0o600 })
-  writeProviderHome(sandbox.hermesHome, provider.url)
-  writeProviderHome(path.join(sandbox.hermesHome, 'profiles', 'programmer'), provider.url, '', 'off')
-  writeProviderHome(path.join(sandbox.hermesHome, 'profiles', 'reviewer'), provider.url, '', 'manual')
+  writeProviderHome(sandbox.dazaiHome, provider.url)
+  writeProviderHome(path.join(sandbox.dazaiHome, 'profiles', 'programmer'), provider.url, '', 'off')
+  writeProviderHome(path.join(sandbox.dazaiHome, 'profiles', 'reviewer'), provider.url, '', 'manual')
 
   const { app, page } = await launchCoreApp(
     coreAppEnv(sandbox, {
-      HERMES_INSTALL_STATE_DIR: path.join(sandbox.root, 'install-state'),
-      HERMES_DISABLE_LAZY_INSTALLS: '1'
+      DAZAI_INSTALL_STATE_DIR: path.join(sandbox.root, 'install-state'),
+      DAZAI_DISABLE_LAZY_INSTALLS: '1'
     })
   )
 

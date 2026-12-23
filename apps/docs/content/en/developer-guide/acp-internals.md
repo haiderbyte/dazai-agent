@@ -6,7 +6,7 @@ description: "How the ACP adapter works: lifecycle, sessions, event bridge, appr
 
 # ACP Internals
 
-`hermes acp` is an async JSON-RPC stdio server that shows an editor the sessions of the profile's gateway daemon. The daemon runs the agent, its tools and its MCP servers; the ACP process never builds an `AIAgent`.
+`dazai acp` is an async JSON-RPC stdio server that shows an editor the sessions of the profile's gateway daemon. The daemon runs the agent, its tools and its MCP servers; the ACP process never builds an `AIAgent`.
 
 Key implementation files:
 
@@ -24,10 +24,10 @@ Key implementation files:
 ## Boot flow
 
 ```text
-hermes acp / hermes-acp / python -m acp_adapter
+dazai acp / dazai-acp / python -m acp_adapter
   -> acp_adapter.entry.main()
   -> parse --version / --check / --setup before server startup
-  -> load ~/.hermes/.env
+  -> load ~/.dazai/.env
   -> configure stderr logging
   -> construct GatewayACPAgent
   -> acp.run_agent(agent, use_unstable_protocol=True)
@@ -82,17 +82,17 @@ calls to the same tool can finish in any order.
 
 Mapping:
 
-- `allow_once` -> Hermes `once`
-- `allow_session` -> Hermes `session`
-- `allow_always` -> Hermes `always`
-- reject options -> Hermes `deny`
+- `allow_once` -> Dazai `once`
+- `allow_session` -> Dazai `session`
+- `allow_always` -> Dazai `always`
+- reject options -> Dazai `deny`
 
 A dismissed card or a lost editor connection is not an answer: the prompt stays open in the gateway,
 where another client can still answer it.
 
 ### Tool rendering helpers
 
-`acp_adapter/tools.py` maps Hermes tools to ACP tool kinds and builds editor-facing content.
+`acp_adapter/tools.py` maps Dazai tools to ACP tool kinds and builds editor-facing content.
 
 Examples:
 
@@ -116,7 +116,7 @@ prompt(..., session_id)
 ```
 
 A turn that ends in a terminal failure (provider refusal, non-retryable error, exhausted
-retries, interrupt before any reply) is closed by the core loop with a Hermes-authored
+retries, interrupt before any reply) is closed by the core loop with a Dazai-authored
 assistant row ("Your request was not processed…" / "This turn did not complete…") so the
 durable transcript never ends on an open `user` row. Without it the next prompt would be
 merged into the failed request and replayed. Context-overflow failures are exempt: their
@@ -145,12 +145,12 @@ keeps running:
 
 ACP does not implement its own auth store.
 
-Instead it reuses Hermes' runtime resolver:
+Instead it reuses Dazai' runtime resolver:
 
 - `acp_adapter/auth.py`
-- `hermes_cli/runtime_provider.py`
+- `dazai_cli/runtime_provider.py`
 
-So ACP advertises and uses the currently configured Hermes provider/credentials. It also always advertises a terminal setup auth method (`hermes-setup`, args `--setup`) so first-run ACP clients can open Hermes' interactive model/provider configuration before starting a normal ACP session.
+So ACP advertises and uses the currently configured Dazai provider/credentials. It also always advertises a terminal setup auth method (`dazai-setup`, args `--setup`) so first-run ACP clients can open Dazai' interactive model/provider configuration before starting a normal ACP session.
 
 ## Working directory binding
 
@@ -166,6 +166,6 @@ The gateway keeps that cwd on the session, so file and terminal tools operate re
 ## Related files
 
 - `tests/acp_adapter/` — ACP test suite
-- `tools/toolsets.py` — `hermes-acp` toolset definition
-- `hermes_cli/main.py` — `hermes acp` CLI subcommand
-- `pyproject.toml` — `[acp]` optional dependency + `hermes-acp` script
+- `tools/toolsets.py` — `dazai-acp` toolset definition
+- `dazai_cli/main.py` — `dazai acp` CLI subcommand
+- `pyproject.toml` — `[acp]` optional dependency + `dazai-acp` script

@@ -1,4 +1,4 @@
-import { sortCatalogPlugins } from '@hermes/shared'
+import { sortCatalogPlugins } from '@dazai/shared'
 
 import { memoArgs } from '@/lib/memo-args'
 

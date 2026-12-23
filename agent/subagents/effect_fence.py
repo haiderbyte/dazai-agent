@@ -114,8 +114,8 @@ def _path(sid: str, home: Optional[Path] = None) -> Path:
     safe = hashlib.sha256(sid.encode()).hexdigest()[:32]
     if home is not None:
         return home / "subagents" / "effect_fences" / f"{safe}.json"
-    from hermes_constants import get_hermes_home
-    return get_hermes_home() / "subagents" / "effect_fences" / f"{safe}.json"
+    from dazai_constants import get_dazai_home
+    return get_dazai_home() / "subagents" / "effect_fences" / f"{safe}.json"
 
 
 def _load(sid: str, *, home: Optional[Path] = None) -> dict[str, Any]:

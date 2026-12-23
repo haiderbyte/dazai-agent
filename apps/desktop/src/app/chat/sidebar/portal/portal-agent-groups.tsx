@@ -18,17 +18,17 @@ import { Button } from '@/components/ui/button'
 import { FadeScroll } from '@/components/ui/fade-scroll'
 import { Tip } from '@/components/ui/tooltip'
 import { useContributions } from '@/contrib'
-import type { SessionInfo } from '@/hermes'
+import type { SessionInfo } from '@/dazai'
 import { useI18n } from '@/i18n'
 import { ChevronDown, Loader2, Plus } from '@/lib/icons'
 import { qualifiedAgentLabel } from '@/lib/machine-label'
 import { useStoreSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
-import { $botMeta, $lastRoster, type BotMetaSnapshot } from '@/plugins/hermes-bots/data'
-import { isBotPinned } from '@/plugins/hermes-bots/hidden-bots'
-import { useBots } from '@/plugins/hermes-bots/i18n'
-import { screenBotOwnFirst } from '@/plugins/hermes-bots/screen-portal'
-import type { RosterRow } from '@/plugins/hermes-bots/types'
+import { $botMeta, $lastRoster, type BotMetaSnapshot } from '@/plugins/dazai-bots/data'
+import { isBotPinned } from '@/plugins/dazai-bots/hidden-bots'
+import { useBots } from '@/plugins/dazai-bots/i18n'
+import { screenBotOwnFirst } from '@/plugins/dazai-bots/screen-portal'
+import type { RosterRow } from '@/plugins/dazai-bots/types'
 import { $hiddenSidebarAgents, agentSidebarKey } from '@/store/agent-sidebar-preferences'
 import { $activeConnectionId } from '@/store/connections'
 import { recordAction } from '@/store/desktop-metrics'
@@ -182,8 +182,8 @@ interface AgentCardOrder {
 const pressOrigins = new WeakMap<Element, Element>()
 
 /** Custom MIME types keep our reorders from claiming a chat row's drag-to-pin. */
-const AGENT_DRAG_TYPE = 'application/x-hermes-portal-agent'
-const MACHINE_DRAG_TYPE = 'application/x-hermes-portal-machine'
+const AGENT_DRAG_TYPE = 'application/x-dazai-portal-agent'
+const MACHINE_DRAG_TYPE = 'application/x-dazai-portal-machine'
 
 /** Blink starts a native drag at 3–4px, so a press may become one before the pointer leaves the
  *  button. A drag that never travels further is still the click that folds the machine. */

@@ -22,17 +22,17 @@ export interface LayoutScope {
 }
 
 export const LAYOUT_KEYS = {
-  floating: 'hermes.desktop.floatingPanes.v1',
-  tree: 'hermes.desktop.layoutTree.v2',
-  preset: 'hermes.desktop.layoutPreset.active',
-  panes: 'hermes.desktop.paneStates.v1',
-  dismissed: 'hermes.desktop.dismissedPanes.v1',
-  shares: 'hermes.desktop.paneShare.v1',
-  sharePartners: 'hermes.desktop.paneSharePartners.v1',
-  hiddenTabs: 'hermes.desktop.hiddenStripTabs.v1',
-  placed: 'hermes.desktop.userPlacedPanes.v1',
-  flipped: 'hermes.desktop.panesFlipped',
-  collapsed: 'hermes.desktop.collapsedTreeSides.v1'
+  floating: 'dazai.desktop.floatingPanes.v1',
+  tree: 'dazai.desktop.layoutTree.v2',
+  preset: 'dazai.desktop.layoutPreset.active',
+  panes: 'dazai.desktop.paneStates.v1',
+  dismissed: 'dazai.desktop.dismissedPanes.v1',
+  shares: 'dazai.desktop.paneShare.v1',
+  sharePartners: 'dazai.desktop.paneSharePartners.v1',
+  hiddenTabs: 'dazai.desktop.hiddenStripTabs.v1',
+  placed: 'dazai.desktop.userPlacedPanes.v1',
+  flipped: 'dazai.desktop.panesFlipped',
+  collapsed: 'dazai.desktop.collapsedTreeSides.v1'
 } as const
 
 // The classic shell keeps the keys it shipped with (bare = Advanced, `.simple`), so classic
@@ -49,7 +49,7 @@ const scopeId = (scope: LayoutScope) => SCOPE_SUFFIX[scope.shell][scope.mode]
 const hasLegacyFallback = (scope: LayoutScope) => scope.shell === 'classic' && scope.mode === 'simple'
 
 function migrateLayoutScopes(initial: LayoutScope) {
-  const marker = 'hermes.desktop.layoutModeScopes.v1'
+  const marker = 'dazai.desktop.layoutModeScopes.v1'
   const legacy = new Map<string, string>()
 
   if (readKey(marker) !== null) {

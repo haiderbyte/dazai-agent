@@ -130,8 +130,8 @@ class PlatformAdapter(Protocol):
 class VoiceTransport(PlatformAdapter, Protocol):
     """Plays a reply while it is generated. Chunks are signed 16-bit little-endian PCM.
 
-    `begin_voice` returns a stream id, or None to let Hermes send a whole audio file instead.
-    Hermes calls `end_voice` once per stream and never writes to a stream after that.
+    `begin_voice` returns a stream id, or None to let Dazai send a whole audio file instead.
+    Dazai calls `end_voice` once per stream and never writes to a stream after that.
     """
 
     async def begin_voice(self, chat_id: str, sample_rate: int, channels: int) -> str | None:

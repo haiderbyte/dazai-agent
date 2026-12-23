@@ -1,4 +1,4 @@
-import type { SessionMessage } from '@/types/hermes'
+import type { SessionMessage } from '@/types/dazai'
 
 export interface ScheduledReportContent {
   title: string

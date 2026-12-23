@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type * as HermesApi from '@/hermes'
+import type * as DazaiApi from '@/dazai'
 import type { FreeTierRequester } from '@/store/free-tier'
-import type { AppHandoffStatus } from '@/types/hermes'
+import type { AppHandoffStatus } from '@/types/dazai'
 
 const startOAuthLogin = vi.fn()
 const pollOAuthSession = vi.fn()
 const cancelOAuthSession = vi.fn(async (_id: string) => ({ ok: true }))
 const getNousHandoffStatus = vi.fn()
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesApi>()),
+vi.mock('@/dazai', async importOriginal => ({
+  ...(await importOriginal<typeof DazaiApi>()),
   cancelOAuthSession: (id: string) => cancelOAuthSession(id),
-  getNousHandoffStatus: (since: null | string, scope?: HermesApi.ProfileScope) => getNousHandoffStatus(since, scope),
+  getNousHandoffStatus: (since: null | string, scope?: DazaiApi.ProfileScope) => getNousHandoffStatus(since, scope),
   listOAuthProviders: async () => ({ providers: [] }),
   pollOAuthSession: (providerId: string, sessionId: string, _profile?: unknown, wait?: number) =>
     pollOAuthSession(providerId, sessionId, wait),
@@ -190,7 +190,7 @@ describe('free-tier sign-in long-polls', () => {
 
   it('keeps reading the original profile when another profile shares its gateway', async () => {
     const { $freeTierSignIn, beginFreeTierSignIn } = await import('./free-tier-sign-in')
-    const { getApiRequestProfile, setApiRequestProfile } = await import('@/hermes')
+    const { getApiRequestProfile, setApiRequestProfile } = await import('@/dazai')
     const previous = getApiRequestProfile()
     startOAuthLogin.mockResolvedValueOnce(start('session-moved'))
     pollOAuthSession.mockResolvedValue(approvedWith(retrying))

@@ -42,26 +42,26 @@ def _dispatched_command(text):
 
 
 @pytest.mark.parametrize("text, command, args", [
-    ("/reasoning@hermes_bot medium", "reasoning", "medium"),
-    ("/reasoning@hermes_bot: high --global", "reasoning", "high --global"),
-    ("/memory@hermes_bot approve abc123", "memory", "approve abc123"),
-    ("/new@hermes_bot", "new", ""),
-    ("@hermes_bot /model@hermes_bot gpt-5", "model", "gpt-5"),
-    ("@hermes_bot, /model gpt-5", "model", "gpt-5"),
-    ("/btw did @hermes_bot already answer Alice?", "btw", "did @hermes_bot already answer Alice?"),
-    ("/btw@hermes_bot did @hermes_bot already answer?", "btw", "did @hermes_bot already answer?"),
-    ("/btw 👋 did @hermes_bot already answer?", "btw", "👋 did @hermes_bot already answer?"),
-    ("/model @hermes_bot gpt-5", "model", "gpt-5"),
-    ("/model gpt-5 @hermes_bot", "model", "gpt-5"),
-    ("/model gpt-5 @hermes_bot @hermes_bot", "model", "gpt-5"),
-    ("/reasoning high @hermes_bot --global", "reasoning", "high --global"),
-    ("/reasoning high @hermes_bot @hermes_bot --global", "reasoning", "high --global"),
-    ("/btw did @hermes_bot — our helper — already answer?", "btw", "did @hermes_bot — our helper — already answer?"),
-    ("/x a @hermes_bot --level 3", "x", "a --level 3"),
-    ("/x a @hermes_bot -v", "x", "a -v"),
-    ("/x a @hermes_bot —global", "x", "a —global"),
-    ("/x a @hermes_bot –global", "x", "a –global"),
-    ("/reload-mcp@hermes_bot x", "reload-mcp", "x"),
+    ("/reasoning@dazai_bot medium", "reasoning", "medium"),
+    ("/reasoning@dazai_bot: high --global", "reasoning", "high --global"),
+    ("/memory@dazai_bot approve abc123", "memory", "approve abc123"),
+    ("/new@dazai_bot", "new", ""),
+    ("@dazai_bot /model@dazai_bot gpt-5", "model", "gpt-5"),
+    ("@dazai_bot, /model gpt-5", "model", "gpt-5"),
+    ("/btw did @dazai_bot already answer Alice?", "btw", "did @dazai_bot already answer Alice?"),
+    ("/btw@dazai_bot did @dazai_bot already answer?", "btw", "did @dazai_bot already answer?"),
+    ("/btw 👋 did @dazai_bot already answer?", "btw", "👋 did @dazai_bot already answer?"),
+    ("/model @dazai_bot gpt-5", "model", "gpt-5"),
+    ("/model gpt-5 @dazai_bot", "model", "gpt-5"),
+    ("/model gpt-5 @dazai_bot @dazai_bot", "model", "gpt-5"),
+    ("/reasoning high @dazai_bot --global", "reasoning", "high --global"),
+    ("/reasoning high @dazai_bot @dazai_bot --global", "reasoning", "high --global"),
+    ("/btw did @dazai_bot — our helper — already answer?", "btw", "did @dazai_bot — our helper — already answer?"),
+    ("/x a @dazai_bot --level 3", "x", "a --level 3"),
+    ("/x a @dazai_bot -v", "x", "a -v"),
+    ("/x a @dazai_bot —global", "x", "a —global"),
+    ("/x a @dazai_bot –global", "x", "a –global"),
+    ("/reload-mcp@dazai_bot x", "reload-mcp", "x"),
 ])
 def test_command_menu_form_keeps_its_arguments(text, command, args):
     event = _dispatched_command(text)
@@ -71,25 +71,25 @@ def test_command_menu_form_keeps_its_arguments(text, command, args):
 
 
 @pytest.mark.parametrize("text, expected", [
-    ("@hermes_bot /new@hermes_bot/log.txt", "/new/log.txt"),
-    ("/new@hermes_bot/log.txt", "/new /log.txt"),
-    ("@hermes_bot /new@alice/log.txt is missing", "/new@alice/log.txt is missing"),
+    ("@dazai_bot /new@dazai_bot/log.txt", "/new/log.txt"),
+    ("/new@dazai_bot/log.txt", "/new /log.txt"),
+    ("@dazai_bot /new@alice/log.txt is missing", "/new@alice/log.txt is missing"),
     ("/file.txt is missing", "/file.txt is missing"),
-    ("/file-name.txt mentions @hermes_bot here", "/file-name.txt mentions here"),
-    ("@hermes_bot , @ops_bot are you both listening?", "@hermes_bot , @ops_bot are you both listening?"),
-    ("@hermes_bot", "@hermes_bot"),
-    ("@hermes_bot, summarize this", "summarize this"),
-    ("thanks @hermes_bot", "thanks"),
+    ("/file-name.txt mentions @dazai_bot here", "/file-name.txt mentions here"),
+    ("@dazai_bot , @ops_bot are you both listening?", "@dazai_bot , @ops_bot are you both listening?"),
+    ("@dazai_bot", "@dazai_bot"),
+    ("@dazai_bot, summarize this", "summarize this"),
+    ("thanks @dazai_bot", "thanks"),
     ("/new", "/new"),
-    ("@hermes_bot /new", "/new"),
-    ("@file: /model@hermes_bot gpt-5", "@file: /model@hermes_bot gpt-5"),
-    ("/set-home @hermes_bot", "/set-home"),
+    ("@dazai_bot /new", "/new"),
+    ("@file: /model@dazai_bot gpt-5", "@file: /model@dazai_bot gpt-5"),
+    ("/set-home @dazai_bot", "/set-home"),
     ("/codex-runtime", "/codex-runtime"),
     ("/reload-mcp x", "/reload-mcp x"),
-    ("@alice /model@OtherBot failed; @hermes_bot can you explain?",
-     "@alice /model@OtherBot failed; @hermes_bot can you explain?"),
-    ("/model@hermes_bot gpt-5 @OtherBot", "/model@hermes_bot gpt-5 @OtherBot"),
-    ("@hermes_bot /btw ask @alice", "@hermes_bot /btw ask @alice"),
+    ("@alice /model@OtherBot failed; @dazai_bot can you explain?",
+     "@alice /model@OtherBot failed; @dazai_bot can you explain?"),
+    ("/model@dazai_bot gpt-5 @OtherBot", "/model@dazai_bot gpt-5 @OtherBot"),
+    ("@dazai_bot /btw ask @alice", "@dazai_bot /btw ask @alice"),
 ])
 def test_other_inputs_keep_parent_behavior(text, expected):
     entities = _telegram_entities(text)
@@ -106,5 +106,5 @@ def test_full_length_bot_username_keeps_parent_behavior():
 
 
 def test_path_without_entities_keeps_parent_behavior():
-    text = "@hermes_bot /new@alice/log.txt is missing"
+    text = "@dazai_bot /new@alice/log.txt is missing"
     assert [e.text for e in _dispatch(text, entities=[])] == ["/new@alice/log.txt is missing"]

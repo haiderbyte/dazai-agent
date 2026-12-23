@@ -88,17 +88,17 @@ afterAll(() => host.close())
 const call = (channel: string, payload: Record<string, unknown>) =>
   electron.handlers.get(channel)!({}, { identifier: REPO, ...payload }) as Promise<Record<string, unknown>>
 
-const probe = (ref?: string) => call('hermes:plugin:probe', { ref })
-const install = () => call('hermes:plugin:installDesktop', { sha: SHA, catalogName: 'accent' })
+const probe = (ref?: string) => call('dazai:plugin:probe', { ref })
+const install = () => call('dazai:plugin:installDesktop', { sha: SHA, catalogName: 'accent' })
 const installed = (...rel: string[]) => path.join(home, 'desktop-plugins', 'accent', ...rel)
 
 beforeEach(() => {
-  home = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-no-git-'))
+  home = fs.mkdtempSync(path.join(os.tmpdir(), 'dazai-no-git-'))
   vi.stubEnv('PATH', home)
   registerFsIpc({
     directoryExists: value => fs.existsSync(value),
     expandUserPath: value => value,
-    hermesHome: home,
+    dazaiHome: home,
     isLaunchedProfile: () => false,
     readActiveDesktopProfile: () => null,
     resolveGitBinary: () => 'git',

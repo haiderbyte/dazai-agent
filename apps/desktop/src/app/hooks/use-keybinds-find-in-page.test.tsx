@@ -108,16 +108,16 @@ describe('⌘F / Ctrl+F on Settings', () => {
 })
 
 describe('main-process Ctrl+F IPC', () => {
-  const originalDesktop = window.hermesDesktop
+  const originalDesktop = window.dazaiDesktop
 
   afterEach(() => {
-    window.hermesDesktop = originalDesktop
+    window.dazaiDesktop = originalDesktop
   })
 
   function mountWithIpc(route: string) {
     let request: (() => void) | undefined
 
-    window.hermesDesktop = {
+    window.dazaiDesktop = {
       onOpenFindBarRequested: (callback: () => void) => {
         request = callback
 
@@ -125,7 +125,7 @@ describe('main-process Ctrl+F IPC', () => {
           request = undefined
         }
       }
-    } as unknown as typeof window.hermesDesktop
+    } as unknown as typeof window.dazaiDesktop
 
     const view = mount(route)
 

@@ -37,7 +37,7 @@ function hostnameRun(
         1,
         'LAPTOP'
       ),
-      call('t2', { command: 'hostname' }, 3, 'hermes-cloud-vm')
+      call('t2', { command: 'hostname' }, 3, 'dazai-cloud-vm')
     ],
     createdAt,
     id: 'assistant-hostname-run',
@@ -87,7 +87,7 @@ describe('a folded turn that acted on the user computer', () => {
   it('keeps the badge for connector file transfers when folded and expanded', async () => {
     const { container } = renderRun(
       hostnameRun(true, 'connectors__drive__download', {
-        hermes_tool_labels: [
+        dazai_tool_labels: [
           {
             app: 'Google Drive',
             kind: 'connector',

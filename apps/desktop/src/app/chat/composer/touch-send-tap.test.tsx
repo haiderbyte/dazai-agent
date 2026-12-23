@@ -78,13 +78,13 @@ function renderComposer() {
 
 beforeEach(() => {
   $shellChoice.set(true)
-  window.document.documentElement.dataset.hermesDesktopHost = 'browser'
+  window.document.documentElement.dataset.dazaiDesktopHost = 'browser'
 })
 
 afterEach(() => {
   cleanup()
   $shellChoice.set(null)
-  delete window.document.documentElement.dataset.hermesDesktopHost
+  delete window.document.documentElement.dataset.dazaiDesktopHost
 })
 
 describe('composer Send on a touch tap (#167389)', () => {

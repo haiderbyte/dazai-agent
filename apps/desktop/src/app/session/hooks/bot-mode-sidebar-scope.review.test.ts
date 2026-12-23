@@ -27,12 +27,12 @@ import { makeSessionInfo } from '@/test/session-info'
 
 import { botModeFetchScope, useSidebarDisplayScope } from './bot-mode-fetch-scope'
 
-vi.mock('@/hermes', async importOriginal => ({
+vi.mock('@/dazai', async importOriginal => ({
   ...(await importOriginal()),
   getLatestSessionMessages: vi.fn()
 }))
 
-const { getLatestSessionMessages } = await import('@/hermes')
+const { getLatestSessionMessages } = await import('@/dazai')
 
 const selectBot = (connectionId: string, profile: string) => {
   $workspaceMode.set('bots')

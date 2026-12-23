@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
-import hermes_yaml as yaml
+import dazai_yaml as yaml
 
 from gateway.config import GatewayConfig, Platform, load_gateway_config
 from gateway.platforms.event import MessageEvent, MessageType
@@ -12,14 +12,14 @@ from gateway.session import SessionSource
 
 
 def test_load_gateway_config_bridges_stt_enabled_from_config_yaml(tmp_path, monkeypatch):
-    hermes_home = tmp_path / ".hermes"
-    hermes_home.mkdir()
-    (hermes_home / "config.yaml").write_text(
+    dazai_home = tmp_path / ".dazai"
+    dazai_home.mkdir()
+    (dazai_home / "config.yaml").write_text(
         yaml.safe_dump({"stt": {"enabled": False}}),
         encoding="utf-8",
     )
 
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("DAZAI_HOME", str(dazai_home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
     config = load_gateway_config()

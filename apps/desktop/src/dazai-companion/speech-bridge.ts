@@ -39,7 +39,7 @@ function broadcastSpeaking(speaking: boolean): void {
   }
 
   try {
-    window.hermesDesktop?.windowRelay?.send(payload)
+    window.dazaiDesktop?.windowRelay?.send(payload)
   } catch {
     // No cross-window relay in this host (browser preview); local event is enough.
   }
@@ -109,7 +109,7 @@ export function installDazaiSpeechBridge(): void {
   }
 
   try {
-    window.hermesDesktop?.windowRelay?.onMessage(payload => {
+    window.dazaiDesktop?.windowRelay?.onMessage(payload => {
       if (isSpeechPayload(payload)) {
         emitLocal(payload.speaking)
       }

@@ -1,9 +1,9 @@
 /** The simplified composer's copy contract (HADESK-378), kept out of the line-capped `types.ts`. */
 export interface PortalComposerCopy {
-  messageHermes: string
+  messageDazai: string
   /** The rotating starter lines, each rendered with this chat's agent display name. */
   portalPlaceholders: readonly ((agent: string) => string)[]
-  talkToHermes: string
+  talkToDazai: string
   dictate: string
   /** The dictation switch while it is on. */
   turnOffDictation: string
@@ -12,20 +12,20 @@ export interface PortalComposerCopy {
   dictationStarted: string
   dictationAdded: string
   dictationCanceled: string
-  hermesWorking: string
+  dazaiWorking: string
   stopAnnouncement: string
-  hermesListening: (agent: string) => string
-  hermesTalking: (agent: string) => string
+  dazaiListening: (agent: string) => string
+  dazaiTalking: (agent: string) => string
   announceListening: (agent: string) => string
   announceTalking: (agent: string) => string
-  hermesMuted: (agent: string) => string
+  dazaiMuted: (agent: string) => string
   voiceConversationEnded: string
   fileAdded: (name: string) => string
   voiceOptions: string
   voiceSettings: string
   wakeWordLabel: string
   wakeWordHint: (phrase: string) => string
-  /** The ear listens but cannot hear these agents' phrases, e.g. "'Hey José' (Hermes)". */
+  /** The ear listens but cannot hear these agents' phrases, e.g. "'Hey José' (Dazai)". */
   wakeWordUnspellable: (phrases: string) => string
   /** Two agents set one phrase; e.g. "'Hey Team' is also set for b; it opens a". */
   wakeWordPhraseTaken: (phrase: string, agent: string, winner: string) => string

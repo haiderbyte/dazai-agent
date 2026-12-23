@@ -3,13 +3,13 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setSessionOwnerResolver } from '@/api/client'
 import * as sessionsApi from '@/api/sessions'
-import type * as Hermes from '@/hermes'
-import type { SessionInfo } from '@/types/hermes'
+import type * as Dazai from '@/dazai'
+import type { SessionInfo } from '@/types/dazai'
 
 const remotePinWrite = vi.hoisted(() => vi.fn(() => Promise.resolve({ ok: true })))
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof Hermes>()),
+vi.mock('@/dazai', async importOriginal => ({
+  ...(await importOriginal<typeof Dazai>()),
   setSessionPinnedRemote: () => remotePinWrite()
 }))
 
@@ -28,7 +28,7 @@ const row = (id: string, pinned: boolean, extra: Partial<SessionInfo> = {}): Ses
 const flush = () => Promise.resolve()
 
 beforeAll(() => {
-  ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {}
+  ;(window as unknown as { dazaiDesktop: unknown }).dazaiDesktop = {}
   // Module state is process-global: attach the listeners once.
   watchSessionPins()
 })

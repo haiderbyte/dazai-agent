@@ -32,14 +32,14 @@ const fleetCheck = (_force: boolean, owner?: { connectionId: null | string }) =>
     message: null,
     source_version: '1.0.3',
     update_available: owner?.connectionId === 'homelab',
-    update_command: 'hermes update'
+    update_command: 'dazai update'
   })
 
-const checkHermesUpdate = vi.fn(fleetCheck)
+const checkDazaiUpdate = vi.fn(fleetCheck)
 
 vi.mock('@/api/system', async importOriginal => ({
   ...(await importOriginal<object>()),
-  checkHermesUpdate: (force: boolean, owner?: { connectionId: null | string }) => checkHermesUpdate(force, owner)
+  checkDazaiUpdate: (force: boolean, owner?: { connectionId: null | string }) => checkDazaiUpdate(force, owner)
 }))
 
 const list = vi.fn()
@@ -71,7 +71,7 @@ beforeEach(() => {
   // The classic page; the redesign's Manage menu is covered in its own block.
   $shellChoice.set(false)
   $machineVersions.set({})
-  checkHermesUpdate.mockImplementation(fleetCheck)
+  checkDazaiUpdate.mockImplementation(fleetCheck)
   $connection.set({
     baseUrl: 'http://homelab.lan:9119',
     connectionId: 'homelab',
@@ -89,7 +89,7 @@ beforeEach(() => {
   setLaunchMode.mockResolvedValue({ ok: true, registry: { ...registry, launchMode: 'last-used' } })
   setPrimary.mockResolvedValue({ ok: true, registry: { ...registry, primary: 'homelab' } })
   test.mockResolvedValue({ ok: true, reachable: true })
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'dazaiDesktop', {
     configurable: true,
     value: { connections: { list, remove, save, setLaunchMode, setPrimary, test } }
   })
@@ -116,8 +116,8 @@ describe('ConnectionsRegistrySection', () => {
     save.mockRejectedValueOnce(new Error('plaintext consent required'))
     const applyConnectionConfig = vi.fn()
     const select = vi.fn()
-    Object.assign(window.hermesDesktop, { applyConnectionConfig })
-    Object.assign(window.hermesDesktop.connections!, { select })
+    Object.assign(window.dazaiDesktop, { applyConnectionConfig })
+    Object.assign(window.dazaiDesktop.connections!, { select })
     render(<ConnectionsRegistrySection />)
     fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
     const values = screen.getAllByPlaceholderText('Saved — leave blank to keep')
@@ -153,7 +153,7 @@ describe('ConnectionsRegistrySection', () => {
     const pendingLogin = deferred<{ connected: boolean }>()
     const oauthLoginConnectionConfig = vi.fn().mockReturnValue(pendingLogin.promise)
 
-    Object.assign(window.hermesDesktop, {
+    Object.assign(window.dazaiDesktop, {
       applyConnectionConfig,
       saveConnectionConfig,
       probeConnectionConfig,
@@ -197,7 +197,7 @@ describe('ConnectionsRegistrySection', () => {
   it('refreshes a cached roster immediately after a successful connection test', async () => {
     _resetFleetRosterForTests()
     const getAgentRoster = vi.fn().mockResolvedValue({ agents: [], sources: [] })
-    Object.assign(window.hermesDesktop!, { getAgentRoster })
+    Object.assign(window.dazaiDesktop!, { getAgentRoster })
 
     try {
       await refreshFleetRoster()
@@ -236,16 +236,16 @@ describe('ConnectionsRegistrySection', () => {
 
   it('signs a hand-registered Cloud connection in and saves it as oauth (#89529)', async () => {
     const oauthLoginConnectionConfig = vi.fn().mockResolvedValue({ connected: true, ok: true })
-    Object.assign(window.hermesDesktop!, { oauthLoginConnectionConfig })
+    Object.assign(window.dazaiDesktop!, { oauthLoginConnectionConfig })
 
     render(<ConnectionsRegistrySection />)
 
     await screen.findByText('Homelab')
     fireEvent.click(screen.getByText('Add connection'))
-    fireEvent.click(screen.getByRole('button', { name: 'Hermes Cloud' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Dazai Cloud' }))
     fireEvent.change(screen.getByPlaceholderText('Homelab'), { target: { value: 'Team cloud' } })
     fireEvent.change(screen.getByPlaceholderText('http://homelab.lan:9119'), {
-      target: { value: 'https://team.hermes.cloud' }
+      target: { value: 'https://team.dazai.cloud' }
     })
 
     // Cloud never takes a pasted token: no token box, a sign-in button instead.
@@ -257,7 +257,7 @@ describe('ConnectionsRegistrySection', () => {
     // draft must sign in on the legacy shared portal jar, which is the jar the
     // saved cloud entry reads — never a private per-connection jar.
     await waitFor(() =>
-      expect(oauthLoginConnectionConfig).toHaveBeenCalledWith('https://team.hermes.cloud', {
+      expect(oauthLoginConnectionConfig).toHaveBeenCalledWith('https://team.dazai.cloud', {
         connectionId: null,
         label: 'Team cloud',
         authMode: 'oauth',
@@ -272,12 +272,12 @@ describe('ConnectionsRegistrySection', () => {
       authMode: 'oauth',
       kind: 'cloud',
       label: 'Team cloud',
-      url: 'https://team.hermes.cloud'
+      url: 'https://team.dazai.cloud'
     })
     expect(save.mock.calls[0][0].token).toBeUndefined()
   })
 
-  it('saves a custom remote Hermes path for SSH connections', async () => {
+  it('saves a custom remote Dazai path for SSH connections', async () => {
     render(<ConnectionsRegistrySection />)
 
     await waitFor(() => expect(screen.getByText('Homelab')).toBeTruthy())
@@ -286,7 +286,7 @@ describe('ConnectionsRegistrySection', () => {
     fireEvent.change(screen.getByPlaceholderText('Homelab'), { target: { value: 'Build host' } })
     fireEvent.change(screen.getByPlaceholderText('user@host:22'), { target: { value: 'dev@build.test:2222' } })
     fireEvent.change(screen.getByPlaceholderText('auto-detect'), {
-      target: { value: '/opt/hermes/bin/hermes' }
+      target: { value: '/opt/dazai/bin/dazai' }
     })
     fireEvent.click(screen.getByText('Save connection').closest('button')!)
 
@@ -295,11 +295,11 @@ describe('ConnectionsRegistrySection', () => {
       host: 'dev@build.test:2222',
       kind: 'ssh',
       label: 'Build host',
-      remoteHermesPath: '/opt/hermes/bin/hermes'
+      remoteDazaiPath: '/opt/dazai/bin/dazai'
     })
   })
 
-  it('clears a saved remote Hermes path back to auto-detect', async () => {
+  it('clears a saved remote Dazai path back to auto-detect', async () => {
     const sshRegistry: DesktopConnectionsRegistry = {
       ...registry,
       connections: [
@@ -309,7 +309,7 @@ describe('ConnectionsRegistrySection', () => {
           id: 'build-host',
           kind: 'ssh',
           label: 'Build host',
-          remoteHermesPath: '/opt/hermes/bin/hermes',
+          remoteDazaiPath: '/opt/dazai/bin/dazai',
           tokenPreview: null,
           tokenSet: false,
           user: 'dev'
@@ -323,12 +323,12 @@ describe('ConnectionsRegistrySection', () => {
     await screen.findByText('Build host')
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
     const pathInput = screen.getByPlaceholderText('auto-detect') as HTMLInputElement
-    expect(pathInput.value).toBe('/opt/hermes/bin/hermes')
+    expect(pathInput.value).toBe('/opt/dazai/bin/dazai')
     fireEvent.change(pathInput, { target: { value: '   ' } })
     fireEvent.click(screen.getByText('Save connection').closest('button')!)
 
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
-    expect(save.mock.calls[0][0]).toMatchObject({ id: 'build-host', remoteHermesPath: '' })
+    expect(save.mock.calls[0][0]).toMatchObject({ id: 'build-host', remoteDazaiPath: '' })
   })
 
   it('toggles Allow agent tools on an SSH connection and shows Agent tools on the saved row', async () => {
@@ -544,7 +544,7 @@ describe.each([
   it('names every machine and dispatches nothing until confirmed', async () => {
     $shellChoice.set(redesign)
     const updateAll = vi.fn().mockResolvedValue({ ok: true, results: [] })
-    Object.assign(window.hermesDesktop.connections!, { updateAll })
+    Object.assign(window.dazaiDesktop.connections!, { updateAll })
     render(
       <>
         <ConnectionsRegistrySection />
@@ -578,7 +578,7 @@ describe.each([
 
   it('updates nothing, and says so, when every machine is up to date', async () => {
     $shellChoice.set(redesign)
-    checkHermesUpdate.mockImplementation(() =>
+    checkDazaiUpdate.mockImplementation(() =>
       Promise.resolve({
         behind: 0,
         can_apply: true,
@@ -587,11 +587,11 @@ describe.each([
         message: null,
         source_version: '1.0.3',
         update_available: false,
-        update_command: 'hermes update'
+        update_command: 'dazai update'
       })
     )
     const updateAll = vi.fn().mockResolvedValue({ ok: true, results: [] })
-    Object.assign(window.hermesDesktop.connections!, { updateAll })
+    Object.assign(window.dazaiDesktop.connections!, { updateAll })
     render(
       <>
         <ConnectionsRegistrySection />
@@ -616,13 +616,13 @@ describe.each([
   it('never calls the fleet up to date when a machine could not be checked', async () => {
     $shellChoice.set(redesign)
     $notifications.set([])
-    checkHermesUpdate.mockImplementation((force, owner) =>
+    checkDazaiUpdate.mockImplementation((force, owner) =>
       owner?.connectionId === 'homelab'
         ? Promise.reject(new Error('ECONNREFUSED'))
         : fleetCheck(force, owner)
     )
     const updateAll = vi.fn().mockResolvedValue({ ok: true, results: [] })
-    Object.assign(window.hermesDesktop.connections!, { updateAll })
+    Object.assign(window.dazaiDesktop.connections!, { updateAll })
     render(
       <>
         <ConnectionsRegistrySection />
@@ -651,7 +651,7 @@ describe.each([
         { connectionId: 'homelab', kind: 'remote', label: 'Homelab', ok: false, reason: 'target-changed', skipped: true }
       ]
     })
-    Object.assign(window.hermesDesktop.connections!, { updateAll })
+    Object.assign(window.dazaiDesktop.connections!, { updateAll })
     render(
       <>
         <ConnectionsRegistrySection />
@@ -679,7 +679,7 @@ describe.each([
   it.runIf(redesign)('opens on Cancel, so a stray Enter updates nothing', async () => {
     $shellChoice.set(redesign)
     const updateAll = vi.fn().mockResolvedValue({ ok: true, results: [] })
-    Object.assign(window.hermesDesktop.connections!, { updateAll })
+    Object.assign(window.dazaiDesktop.connections!, { updateAll })
     render(
       <>
         <ConnectionsRegistrySection />
@@ -766,7 +766,7 @@ describe('saved connection status in the redesign', () => {
       .fn()
       .mockResolvedValue(roster([{ connectionId: 'local', reachable: false }], ['local', 'local']))
 
-    Object.assign(window.hermesDesktop!, { getAgentRoster })
+    Object.assign(window.dazaiDesktop!, { getAgentRoster })
 
     render(<ConnectionsRegistrySection />)
     await screen.findByText('Homelab')
@@ -791,7 +791,7 @@ describe('saved connection status in the redesign', () => {
     // The registry's primary reads in the metadata line, not as a pill beside the name.
     list.mockResolvedValue({ ...registry, primary: 'homelab' })
     const probe = deferred<ReturnType<typeof roster>>()
-    Object.assign(window.hermesDesktop!, { getAgentRoster: vi.fn(() => probe.promise) })
+    Object.assign(window.dazaiDesktop!, { getAgentRoster: vi.fn(() => probe.promise) })
 
     render(<ConnectionsRegistrySection />)
     await screen.findByText('This device')

@@ -2,7 +2,7 @@
 
 The worker (https://dazai-chat.dzarix34.workers.dev) exposes a small JSON chat
 endpoint instead of the OpenAI wire, so this profile starts the loopback bridge
-in ``dazai_worker_bridge`` and hands Hermes a standard OpenAI client pointed at
+in ``dazai_worker_bridge`` and hands Dazai a standard OpenAI client pointed at
 it. No API key is needed; ``DAZAI_WORKER_TOKEN`` is sent only when the owner set
 one.
 """

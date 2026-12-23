@@ -34,7 +34,7 @@ vi.mock('@/store/goals', async importOriginal => {
   }
 })
 
-import { JsonRpcGatewayError } from '@hermes/shared'
+import { JsonRpcGatewayError } from '@dazai/shared'
 
 import { ComposerScopeProvider, MAIN_COMPOSER_SCOPE } from '@/app/chat/composer/scope'
 import { useChatAgentScope } from '@/app/chat/use-chat-agent-scope'

@@ -272,7 +272,7 @@ export function CatalogRow({ request, showRowSkip = true, target }: CatalogRowPr
   const showDescription = description !== '' && !repeated.some(word => word && word.toLowerCase() === description.toLowerCase())
   const prerequisites = [
     ...catalog.platforms.map(platformName),
-    catalog.requiresHermes ? copy.requiresHermes(catalog.requiresHermes) : ''
+    catalog.requiresDazai ? copy.requiresDazai(catalog.requiresDazai) : ''
   ].filter(Boolean)
 
   return (

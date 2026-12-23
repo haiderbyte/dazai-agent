@@ -1,4 +1,4 @@
-"""Isolated Linux accept loop. No Hermes imports, profile, application state or HTTP parsing."""
+"""Isolated Linux accept loop. No Dazai imports, profile, application state or HTTP parsing."""
 
 import os
 import selectors

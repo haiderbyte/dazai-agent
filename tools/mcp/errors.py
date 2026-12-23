@@ -16,13 +16,13 @@ from pathlib import Path
 from dataclasses import dataclass
 from dataclasses import replace as _dc_replace
 from typing import Literal as _Literal
-from hermes_platform import declaration
-from hermes_platform.declaration import KEY_NAME_RE, location_is_rooted
-from hermes_platform.host import facts
-from hermes_platform.resolver.app import AppDef, AppResolver
-from hermes_platform.resolver.availability import Availability, availability
-from hermes_platform.resolver.base import Effort
-from hermes_platform.resolver.core import CheckState
+from dazai_platform import declaration
+from dazai_platform.declaration import KEY_NAME_RE, location_is_rooted
+from dazai_platform.host import facts
+from dazai_platform.resolver.app import AppDef, AppResolver
+from dazai_platform.resolver.availability import Availability, availability
+from dazai_platform.resolver.base import Effort
+from dazai_platform.resolver.core import CheckState
 from typing import Any, List, Optional
 from urllib.parse import urlparse
 from tools.mcp.models import _exc_str, _sanitize_error
@@ -36,7 +36,7 @@ _ABI_VERSIONS = re.compile(r"using\s+NODE_MODULE_VERSION (\d+)\..*?requires\s+NO
 
 
 class NodeAbiMismatchError(RuntimeError):
-    """A stdio server's native addon does not load under Hermes's Node."""
+    """A stdio server's native addon does not load under Dazai's Node."""
 
 
 def _managed_node_binary(name: str) -> tuple[Optional[Path], str]:
@@ -74,7 +74,7 @@ def _node_abi_remedy(root: Optional[Path], package: str, node: Path, npm: Path) 
     if root.parent.name != "_npx":
         return rebuild
     delete = f"Remove-Item -Recurse -Force {quote(root)}" if windows else f"rm -rf {quote(root)}"
-    return f"{delete} (Hermes reinstalls it on the next start), or {rebuild}"
+    return f"{delete} (Dazai reinstalls it on the next start), or {rebuild}"
 
 
 def node_abi_error(server_name: str, stderr_text: str) -> Optional[NodeAbiMismatchError]:
@@ -86,7 +86,7 @@ def node_abi_error(server_name: str, stderr_text: str) -> Optional[NodeAbiMismat
     versions = _ABI_VERSIONS.search(stderr_text)
     node, node_version = _managed_node_binary("node")
     npm, _ = _managed_node_binary("npm")
-    ours = f"Hermes's Node {node_version}".strip() if node_version else "Hermes's Node"
+    ours = f"Dazai's Node {node_version}".strip() if node_version else "Dazai's Node"
     built = (
         f"NODE_MODULE_VERSION {versions.group(1)}; {ours} needs {versions.group(2)}"
         if versions
@@ -94,11 +94,11 @@ def node_abi_error(server_name: str, stderr_text: str) -> Optional[NodeAbiMismat
     )
     head = (
         f"native addon built for a different Node.js ({built}): {module or 'see logs/mcp-stderr.log'}. "
-        "Hermes runs MCP servers on its own Node; rebuild the server under it"
+        "Dazai runs MCP servers on its own Node; rebuild the server under it"
     )
     if node is None or npm is None:
         return NodeAbiMismatchError(
-            f"{head}: install Hermes's Node with `hermes pm install npm`, then run `hermes mcp test {server_name}`"
+            f"{head}: install Dazai's Node with `dazai pm install npm`, then run `dazai mcp test {server_name}`"
         )
     root, package = _addon_package_of(module) if module else (None, "")
     return NodeAbiMismatchError(f"{head}: {_node_abi_remedy(root, package, node, npm)}")
@@ -147,7 +147,7 @@ class NonMcpEndpointError(ConnectionError):
 
 
 class McpCredentialsRejectedError(ConnectionError):
-    """An HTTP MCP server answered 401/403 to a connect carrying the credentials Hermes sends as
+    """An HTTP MCP server answered 401/403 to a connect carrying the credentials Dazai sends as
     configured headers, or 401 to one carrying none (no ``auth: oauth`` either way). Every attempt
     with the same headers gets the same answer, so the server parks until they change."""
 
@@ -322,7 +322,7 @@ def _contains_only_cancellation(exc: BaseException) -> bool:
 
 def _auth_error_detail(exc: BaseException) -> str:
     """`` <guidance>`` when *exc* (or its group root) is the SDK's ``OAuthRegistrationError``, else ``""``. The DCR
-    guard in ``HermesMCPOAuthProvider`` raises one naming the next step (pre-register an OAuth client), and the
+    guard in ``DazaiMCPOAuthProvider`` raises one naming the next step (pre-register an OAuth client), and the
     generic needs-reauth text alone would hide it from the model (#78190)."""
     try:
         from mcp.client.auth import OAuthRegistrationError
@@ -437,7 +437,7 @@ def _resolve_identity_header(server_name: str, config: dict):
         return _ignore("requires a non-empty 'name'")
     value_from = (raw.get("value_from") or "static").strip().lower()
     if value_from == "profile":
-        from hermes_cli.profiles import get_active_profile_name
+        from dazai_cli.profiles import get_active_profile_name
         return (name.strip(), get_active_profile_name())
     if value_from != "static":
         return _ignore("value_from must be 'static' or 'profile' (got %r)", value_from)
@@ -515,7 +515,7 @@ _SSE_BOUNDARY_CARRY = 3
 
 
 def _shown_url(url: str) -> str:
-    """*url* for error text that reaches the model and ``hermes mcp test``: credential params masked."""
+    """*url* for error text that reaches the model and ``dazai mcp test``: credential params masked."""
     from agent.redact import redact_sensitive_text
     return redact_sensitive_text(url, redact_url_credentials=True)
 
@@ -662,7 +662,7 @@ _AUTH_ERROR_TYPES: Optional[tuple] = None
 def _get_auth_error_types() -> tuple:
     """Cached ``(auth_types, http_status_types)``: SDK ``OAuthFlowError``/``OAuthTokenError`` (+ legacy
     ``UnauthorizedError``), our ``OAuthNonInteractiveError``, and ``HTTPStatusError`` from both httpx
-    flavours — a 401 may come from the SDK's own stack (``httpx2`` on mcp >= 2.0) or Hermes' pinned
+    flavours — a 401 may come from the SDK's own stack (``httpx2`` on mcp >= 2.0) or Dazai' pinned
     ``httpx``; the classes are unrelated and still need the 401 check in :func:`_is_auth_error`."""
     from tools.mcp import connection as _conn  # health: allow PLC0415 -- avoid connection<->errors cycle
     global _AUTH_ERROR_TYPES
@@ -736,7 +736,7 @@ def _is_ts_session_gate_error(exc: BaseException) -> bool:
 LivenessKind = _Literal["static", "server_json", "interactive_session"]
 LivenessState = _Literal[
     "app_not_running",
-    "hermes_not_connected",
+    "dazai_not_connected",
     "endpoint_unavailable",
     "no_interactive_session",
     "version_too_old",
@@ -822,7 +822,7 @@ def parse_liveness(raw: Any) -> Liveness:
 def liveness_for(server_name: str) -> Liveness:
     """Return a server's registered liveness declaration, defaulting to static."""
     try:
-        from hermes_cli.agent_plugins import liveness_for as registered_liveness
+        from dazai_cli.agent_plugins import liveness_for as registered_liveness
     except ImportError:
         return Liveness("static")
     raw = registered_liveness(server_name)
@@ -838,7 +838,7 @@ def liveness_for(server_name: str) -> Liveness:
 def _action(state: LivenessState, app_name: str, gpu_label: str) -> tuple[str, Retry]:
     actions: dict[LivenessState, tuple[str, Retry]] = {
         "app_not_running": (f"Start {app_name}, then try again.", "after_user_action"),
-        "hermes_not_connected": (f"Reconnect {app_name} in Hermes, then try again.", "after_user_action"),
+        "dazai_not_connected": (f"Reconnect {app_name} in Dazai, then try again.", "after_user_action"),
         "endpoint_unavailable": (f"Open {app_name} and enable its local connection, then try again.", "after_user_action"),
         "no_interactive_session": (f"Open an interactive desktop session and start {app_name}, then try again.", "never_here"),
         "version_too_old": (f"Update {app_name}, then try again.", "after_user_action"),
@@ -886,9 +886,9 @@ def status(server_name: str) -> Status | None:
             elif probe.endpoint.state is not CheckState.PRESENT:
                 state = "endpoint_unavailable"
             else:
-                state = "hermes_not_connected"
+                state = "dazai_not_connected"
     else:
-        state = "hermes_not_connected"
+        state = "dazai_not_connected"
     action, retry = _action(state, decl.name, declaration.gpu_label(decl.required_gpu))
     return Status(state, available, live, action, retry)
 
@@ -919,7 +919,7 @@ def describe(decl: declaration.Declaration, available: Availability, liveness_st
         reason = f"{app_name} needs an interactive desktop session."
     elif liveness_state == "endpoint_unavailable":
         reason = f"{app_name}'s local endpoint is unavailable."
-    elif liveness_state == "hermes_not_connected":
+    elif liveness_state == "dazai_not_connected":
         reason = f"{app_name}'s MCP connection is missing."
     else:
         reason = f"{app_name} is not running."

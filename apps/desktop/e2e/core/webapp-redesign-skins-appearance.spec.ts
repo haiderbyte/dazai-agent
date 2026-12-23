@@ -167,13 +167,13 @@ test('Portal custom skin keeps split-pane backdrops uniform, scales composer tex
     provider.script('U1-split', [{ text: ['Top conversation ready.'] }])
 
     seedUiPreferences(
-      sandbox.hermesHome,
+      sandbox.dazaiHome,
       {
         ...DISCOVERY_SPLASHES_SEEN,
-        'hermes-desktop-mode-v1': 'light',
-        'hermes-desktop-theme-v2': 'noir',
-        'hermes.desktop.chat-text-scale.v1': '110',
-        'hermes.desktop.interfaceMode.v1': 'advanced'
+        'dazai-desktop-mode-v1': 'light',
+        'dazai-desktop-theme-v2': 'noir',
+        'dazai.desktop.chat-text-scale.v1': '110',
+        'dazai.desktop.interfaceMode.v1': 'advanced'
       },
       { overwrite: true }
     )
@@ -185,7 +185,7 @@ test('Portal custom skin keeps split-pane backdrops uniform, scales composer tex
     })
 
     await context.addInitScript(() => {
-      localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+      localStorage.setItem('dazai:update-toast-snooze-until', String(Date.now() + 86_400_000))
     })
 
     const page = await context.newPage()
@@ -308,7 +308,7 @@ test('Portal custom skin keeps split-pane backdrops uniform, scales composer tex
 
     try {
       await touchContext.addInitScript(() => {
-        localStorage.setItem('hermes:update-toast-snooze-until', String(Date.now() + 86_400_000))
+        localStorage.setItem('dazai:update-toast-snooze-until', String(Date.now() + 86_400_000))
       })
       const touchPage = await touchContext.newPage()
       await touchPage.goto(webappLaunchLink(sandbox))

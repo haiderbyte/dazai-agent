@@ -1,5 +1,5 @@
-import { getUsageAnalytics } from '@/hermes'
-import type { AnalyticsResponse } from '@/types/hermes'
+import { getUsageAnalytics } from '@/dazai'
+import type { AnalyticsResponse } from '@/types/dazai'
 
 import { mergeUsageAnalytics } from './aggregate'
 

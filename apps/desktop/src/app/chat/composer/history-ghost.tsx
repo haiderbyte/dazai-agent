@@ -1,6 +1,6 @@
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-import type { HermesGateway } from '@/hermes'
+import type { DazaiGateway } from '@/dazai'
 import { hasCredentialShape } from '@/lib/browser-client-log-redaction'
 import { chatMessageText } from '@/lib/chat-messages'
 import { deriveUserHistory } from '@/store/composer-input-history'
@@ -87,7 +87,7 @@ export function useHistorySuggestion({
 }: {
   /** False while composer autopredict is off: nothing paints, so do not fetch the history. */
   enabled?: boolean
-  gateway: HermesGateway | null | undefined
+  gateway: DazaiGateway | null | undefined
   profile: null | string | undefined
   sessionId: null | string | undefined
 }) {

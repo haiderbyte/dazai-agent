@@ -11,12 +11,12 @@ The supply-chain half of the plugin-catalog admission gate. For every entry path
 * a subdir with no ``plugin.yaml``/``plugin.yml``/``plugin.json``;
 * with ``--require-sdk-for-added``, a new native Python package, or a model-provider package it
   declares, without public SDK declarations (``--warn-sdk-for-added`` warns loudly instead);
-* a failing ``hermes plugins validate --install-deps --catalog-entry <entry>``: the entry's
+* a failing ``dazai plugins validate --install-deps --catalog-entry <entry>``: the entry's
   maintainer-reviewed ``reviewed_scan_findings`` leave the scan verdict at this pin exactly as they
   do for a catalog install, each one printed with its reason; one that no longer occurs warns.
-  When the entry's own ``requires_hermes``
+  When the entry's own ``requires_dazai``
   excludes the core it is validated against (an entry capped below this core loads on the older
-  Hermes it names, not on this one), only the capability probe, the one check that imports the
+  Dazai it names, not on this one), only the capability probe, the one check that imports the
   pin on this core, may fail; every other admission check must pass, and the PASS line names the
   reason;
 * an ``attested_binaries`` path that is not a regular file, or has no build-provenance attestation
@@ -25,7 +25,7 @@ The supply-chain half of the plugin-catalog admission gate. For every entry path
 * a self-updater (README rule 3).
 
 Entries arrive in the environment, not on stdin, and every child runs with stdin closed:
-``hermes plugins validate`` executes plugin-declared install code that could otherwise read stdin
+``dazai plugins validate`` executes plugin-declared install code that could otherwise read stdin
 and silently drain the remaining entry list. Run it with ``python3 -I``: cwd is the PR tree.
 
 Exit 0 = every entry passed, 1 = at least one failed (one ``::error file=<entry>::`` line each).
@@ -89,7 +89,7 @@ _SCRIPT_GLOBS = ("*.js", "*.mjs", "*.cjs", "*.ts", "*.jsx", "*.tsx", "*.mts", "*
 # repo + pinned sha + path + the file's sha256, so a re-pin or any edit to the file is gated
 # again. It lives under scripts/ci/, which an entry PR may not touch (catalog_changed_entries.py).
 _SELF_UPDATER_ALLOWLIST = Path(__file__).resolve().with_name("catalog_self_updater_allowlist.json")
-# 600s: listed repos reach >1 GB (hermes-jackal-verified 1.43 GB, hindsight 741 MB); 120s would
+# 600s: listed repos reach >1 GB (dazai-jackal-verified 1.43 GB, hindsight 741 MB); 120s would
 # false-fail a re-pin on a slow runner.
 _CLONE_SECONDS = 600
 _VALIDATE_SECONDS = 600
@@ -102,7 +102,7 @@ class EntryRejected(Exception):
 
 
 def _run(argv: list[str], timeout: int | None = None, **kwargs) -> subprocess.CompletedProcess:
-    if argv[0] == "hermes":
+    if argv[0] == "dazai":
         # Dependency installation and the capability probe must not inherit the attestation token.
         kwargs["env"] = {k: v for k, v in os.environ.items() if k not in {"GH_TOKEN", "GITHUB_TOKEN"}}
     if timeout is not None:
@@ -119,7 +119,7 @@ def _substituted(output: bytes) -> str:
     return os.fsdecode(output.replace(b"\0", b"")).rstrip("\n")
 
 
-_FIELDS = ("REPO", "SHA", "SUBDIR", "ATTESTED", "DEFAULT", "PLATFORMS", "REQUIRES_HERMES", "BAD")
+_FIELDS = ("REPO", "SHA", "SUBDIR", "ATTESTED", "DEFAULT", "PLATFORMS", "REQUIRES_DAZAI", "BAD")
 # Flip to True (or pass --fail-on-default-rebuild) to make default: true venv rebuilds a hard CI error.
 _FAIL_ON_DEFAULT_PLUGIN_REBUILD = False
 
@@ -279,15 +279,15 @@ def _import_from_workspace() -> None:
 
 
 def core_version() -> str:
-    """The release the checked-out Hermes reports, as an install by catalog name compares it."""
+    """The release the checked-out Dazai reports, as an install by catalog name compares it."""
     _import_from_workspace()
-    from hermes_cli.plugins_manifest import running_hermes_version
+    from dazai_cli.plugins_manifest import running_dazai_version
 
-    return running_hermes_version()
+    return running_dazai_version()
 
 
 # The admission check that imports the pin and runs register() on this core. Every other check in
-# `hermes plugins validate` reads the pinned files (manifest, scanner, core overrides, Desktop SDK use).
+# `dazai plugins validate` reads the pinned files (manifest, scanner, core overrides, Desktop SDK use).
 _LOAD_CHECKS = frozenset({"capability probe"})
 
 
@@ -338,10 +338,10 @@ def _warn_sdk_required_soon(name: str, issues: list[str]) -> None:
     title = "Python SDK required soon"
     name, *lines = [_report_line(text).strip() for text in (name, *issues)]
     rest = (
-        f"is not on hermes_sdk yet ({len(issues)} issue(s)). This is warn-only during the 1-week grace period "
-        "while users wait for a Hermes release shipping hermes_sdk; enforcement flips to --require-sdk-for-added "
-        "next week. See apps/docs/content/en/developer-guide/plugins/sdk-guide.md. If you adopt hermes_sdk before "
-        "the next release, set requires_hermes in your manifest so older installs do not load it."
+        f"is not on dazai_sdk yet ({len(issues)} issue(s)). This is warn-only during the 1-week grace period "
+        "while users wait for a Dazai release shipping dazai_sdk; enforcement flips to --require-sdk-for-added "
+        "next week. See apps/docs/content/en/developer-guide/plugins/sdk-guide.md. If you adopt dazai_sdk before "
+        "the next release, set requires_dazai in your manifest so older installs do not load it."
     )
     print(f"::warning title={title}::{_escape_gha_data(f'New Python plugin {name} {rest}')}")
     for line in lines:
@@ -360,8 +360,8 @@ def _warn_sdk_required_soon(name: str, issues: list[str]) -> None:
 def _requires_sdk(plugin_dir: Path, repo: str, subdir: str, base: Callable[[], _Packages], *,
                   entry: str = "", warn_only_for_added: bool = False) -> bool:
     _import_from_workspace()
-    from hermes_cli.plugin_sdk.admission import sdk_applicable, sdk_issues
-    from hermes_cli.plugins_manifest import companion_providers
+    from dazai_cli.plugin_sdk.admission import sdk_applicable, sdk_issues
+    from dazai_cli.plugins_manifest import companion_providers
     from pm.plugin_declarations import native_manifest_file, read_native_manifest
 
     # A plugin without Python of its own (Desktop only) can still ship model-provider packages.
@@ -379,7 +379,7 @@ def _requires_sdk(plugin_dir: Path, repo: str, subdir: str, base: Callable[[], _
     if _package(repo, subdir) in base():
         if issues:
             print(
-                "::warning::Existing Python plugin is not on hermes_sdk yet "
+                "::warning::Existing Python plugin is not on dazai_sdk yet "
                 f"({len(issues)} issue(s)); see apps/docs/content/en/developer-guide/plugins/sdk-guide.md"
             )
             for issue in issues:
@@ -393,13 +393,13 @@ def _requires_sdk(plugin_dir: Path, repo: str, subdir: str, base: Callable[[], _
     if issues:
         for issue in issues:
             print(_report_line(issue))
-        raise EntryRejected("new Python plugins must use the public hermes_sdk API")
+        raise EntryRejected("new Python plugins must use the public dazai_sdk API")
     return True
 
 
 def _validate_without_load(plugin_dir: str, entry: str) -> None:
-    """``hermes plugins validate`` for a pin capped below this core: only the load may fail."""
-    run = _run(["hermes", "plugins", "validate", "--json", "--install-deps", "--catalog-entry", entry, plugin_dir],
+    """``dazai plugins validate`` for a pin capped below this core: only the load may fail."""
+    run = _run(["dazai", "plugins", "validate", "--json", "--install-deps", "--catalog-entry", entry, plugin_dir],
                timeout=_VALIDATE_SECONDS, stdout=subprocess.PIPE)
     out = os.fsdecode(run.stdout or b"")
     # The report is printed last, its "{" alone at column 0; the dependency sync may print first.
@@ -408,7 +408,7 @@ def _validate_without_load(plugin_dir: str, entry: str) -> None:
         checks, warnings = report["checks"], report.get("warnings") or []
         failed = [check["name"] for check in checks if not check["ok"]]
     except (ValueError, KeyError, TypeError, AttributeError):
-        raise EntryRejected("hermes plugins validate gave no readable report") from None
+        raise EntryRejected("dazai plugins validate gave no readable report") from None
     # The report the plain run prints, for the reviewer: caution scan findings pass admission and
     # are read here. Details are plugin-controlled (_report_line neutralises them).
     for check in checks:
@@ -417,19 +417,19 @@ def _validate_without_load(plugin_dir: str, entry: str) -> None:
         print(_report_line(f"⚠ {warning}"))
     static = [str(name).replace("\n", " ") for name in failed if name not in _LOAD_CHECKS]
     if static:
-        raise EntryRejected(f"hermes plugins validate failed: {', '.join(static)}")
+        raise EntryRejected(f"dazai plugins validate failed: {', '.join(static)}")
     if run.returncode != 0 and not failed:
-        raise EntryRejected("hermes plugins validate failed")
+        raise EntryRejected("dazai plugins validate failed")
 
 
-def core_excluded(requires_hermes: str, version: str) -> str:
-    """Why the entry's ``requires_hermes`` excludes this core, or ``""`` when it admits it."""
+def core_excluded(requires_dazai: str, version: str) -> str:
+    """Why the entry's ``requires_dazai`` excludes this core, or ``""`` when it admits it."""
     _import_from_workspace()
-    from hermes_cli.plugins_manifest import version_satisfies
+    from dazai_cli.plugins_manifest import version_satisfies
 
-    if not requires_hermes or version_satisfies(requires_hermes, version):
+    if not requires_dazai or version_satisfies(requires_dazai, version):
         return ""
-    return f"the entry requires hermes {requires_hermes}; this core is {version}"
+    return f"the entry requires dazai {requires_dazai}; this core is {version}"
 
 
 def _escape_gha_property(value: str) -> str:
@@ -497,7 +497,7 @@ def validate_entry(entry: str, workroot: str, *, core_version: str,
                    warn_only_for_added: bool = False) -> str:
     """Run every gate on one entry; raises EntryRejected on the first failure.
 
-    Returns why the capability probe was not required to pass (the entry's ``requires_hermes``
+    Returns why the capability probe was not required to pass (the entry's ``requires_dazai``
     excludes ``core_version``), or ``""`` when it was.
     """
     # A symlinked or missing entry file is not a catalog entry.
@@ -521,18 +521,18 @@ def validate_entry(entry: str, workroot: str, *, core_version: str,
         raise EntryRejected(f"no plugin.yaml or plugin.json at subdir '{subdir}' of {repo}@{sha}")
     # Manifest schema + declared-vs-registered capability check, on this core. An entry capped
     # below it (pinned code that needs core modules this release dropped) is installed only by the
-    # older Hermes it names, so its import here may fail; every check that reads files still gates.
+    # older Dazai it names, so its import here may fail; every check that reads files still gates.
     strict = base_packages is not None and _requires_sdk(
         Path(plugin_dir), repo, subdir, base_packages, entry=entry, warn_only_for_added=warn_only_for_added)
-    skipped = core_excluded(fields["REQUIRES_HERMES"], core_version)
+    skipped = core_excluded(fields["REQUIRES_DAZAI"], core_version)
     if skipped:
         _validate_without_load(plugin_dir, entry)
     else:
-        validate = ["hermes", "plugins", "validate", "--install-deps", "--catalog-entry", entry]
+        validate = ["dazai", "plugins", "validate", "--install-deps", "--catalog-entry", entry]
         if strict:
             validate.append("--require-sdk")
         if _run([*validate, plugin_dir], timeout=_VALIDATE_SECONDS).returncode != 0:
-            raise EntryRejected("hermes plugins validate failed")
+            raise EntryRejected("dazai plugins validate failed")
     _check_self_updater(plugin_dir, repo, sha)
     _check_attested(fields["ATTESTED"], plugin_dir, repo, sha)
     _check_payloads(plugin_dir)
@@ -558,12 +558,12 @@ def main(argv: list[str] | None = None) -> int:
     sdk = parser.add_mutually_exclusive_group()
     sdk.add_argument(
         "--require-sdk-for-added", action="store_true",
-        help="require hermes_sdk for native Python packages absent from the base catalog (HEAD^1)",
+        help="require dazai_sdk for native Python packages absent from the base catalog (HEAD^1)",
     )
     sdk.add_argument(
         "--warn-sdk-for-added", action="store_true",
-        help="warn loudly instead of rejecting new native Python packages not yet on hermes_sdk "
-             "(temporary grace period until a release ships hermes_sdk)",
+        help="warn loudly instead of rejecting new native Python packages not yet on dazai_sdk "
+             "(temporary grace period until a release ships dazai_sdk)",
     )
     args = parser.parse_args(argv)
     base_packages = cache(_base_packages) if args.require_sdk_for_added or args.warn_sdk_for_added else None

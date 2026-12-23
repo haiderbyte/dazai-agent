@@ -14,16 +14,16 @@ import path from 'node:path'
 import { test } from 'vitest'
 
 import {
-  canImportHermesCli,
+  canImportDazaiCli,
   DEFAULT_PROBE_TIMEOUT_MS,
   execProbe,
   resolveProbeTimeoutMs,
-  verifyHermesCli
+  verifyDazaiCli
 } from './backend-probes'
 // Resolve the host's own Node binary -- guaranteed to be on disk and
 // runnable. We use it as both a stand-in for "a python that doesn't
-// have hermes_cli" (since `node -c "import hermes_cli"` will exit
-// non-zero) and as a way to script verifyHermesCli's success path
+// have dazai_cli" (since `node -c "import dazai_cli"` will exit
+// non-zero) and as a way to script verifyDazaiCli's success path
 // (a tiny script we write to disk that exits 0 on --version).
 const NODE_BIN = process.execPath
 
@@ -74,52 +74,52 @@ test('execProbe keeps the parent event loop available to the child', async () =>
   assert.ifError(unexpectedSocketError)
 })
 
-test('canImportHermesCli returns false when path is falsy', async () => {
-  assert.equal(await canImportHermesCli(''), false)
-  assert.equal(await canImportHermesCli(null), false)
-  assert.equal(await canImportHermesCli(undefined), false)
+test('canImportDazaiCli returns false when path is falsy', async () => {
+  assert.equal(await canImportDazaiCli(''), false)
+  assert.equal(await canImportDazaiCli(null), false)
+  assert.equal(await canImportDazaiCli(undefined), false)
 })
 
-test('canImportHermesCli returns false when interpreter cannot run -c', async () => {
-  // node IS an interpreter, but `node -c "import hermes_cli"` is a
+test('canImportDazaiCli returns false when interpreter cannot run -c', async () => {
+  // node IS an interpreter, but `node -c "import dazai_cli"` is a
   // SyntaxError -- different exit reason from a real Python's
   // ModuleNotFoundError, but the predicate is "exit 0 or not" and
   // both land on "not", which is exactly what we want for the
   // resolver fall-through.
-  assert.equal(await canImportHermesCli(NODE_BIN), false)
+  assert.equal(await canImportDazaiCli(NODE_BIN), false)
 })
 
-test('canImportHermesCli returns false when binary does not exist', async () => {
-  const ghost = path.join(os.tmpdir(), 'hermes-probes-ghost-' + Date.now() + '.exe')
-  assert.equal(await canImportHermesCli(ghost), false)
+test('canImportDazaiCli returns false when binary does not exist', async () => {
+  const ghost = path.join(os.tmpdir(), 'dazai-probes-ghost-' + Date.now() + '.exe')
+  assert.equal(await canImportDazaiCli(ghost), false)
 })
 
-test('verifyHermesCli returns false when command is falsy', async () => {
-  assert.equal(await verifyHermesCli(''), false)
-  assert.equal(await verifyHermesCli(null), false)
-  assert.equal(await verifyHermesCli(undefined), false)
+test('verifyDazaiCli returns false when command is falsy', async () => {
+  assert.equal(await verifyDazaiCli(''), false)
+  assert.equal(await verifyDazaiCli(null), false)
+  assert.equal(await verifyDazaiCli(undefined), false)
 })
 
-test('verifyHermesCli returns false when binary does not exist', async () => {
-  const ghost = path.join(os.tmpdir(), 'hermes-probes-ghost-' + Date.now() + '.exe')
-  assert.equal(await verifyHermesCli(ghost), false)
+test('verifyDazaiCli returns false when binary does not exist', async () => {
+  const ghost = path.join(os.tmpdir(), 'dazai-probes-ghost-' + Date.now() + '.exe')
+  assert.equal(await verifyDazaiCli(ghost), false)
 })
 
-test('verifyHermesCli accepts an actual zero-exit executable', async (): Promise<void> => {
-  assert.equal(await verifyHermesCli(NODE_BIN), true)
+test('verifyDazaiCli accepts an actual zero-exit executable', async (): Promise<void> => {
+  assert.equal(await verifyDazaiCli(NODE_BIN), true)
 })
 
 // #74064: with shell:true the command line goes through a shell (cmd.exe on
 // Windows, /bin/sh here), which truncates an unquoted executable at the first
-// space — `C:\Users\John Doe\...\hermes.cmd --version` runs `C:\Users\John`.
+// space — `C:\Users\John Doe\...\dazai.cmd --version` runs `C:\Users\John`.
 // The same truncation reproduces on POSIX sh, so this is a real behavioral
 // test of the quoting, not a platform-conditional one. Windows gets its own
 // lane: there the quoted form goes through cmd.exe /s semantics instead.
 test.skipIf(process.platform === 'win32')(
-  'verifyHermesCli quotes a spaced executable path when probing through a shell',
+  'verifyDazaiCli quotes a spaced executable path when probing through a shell',
   async (): Promise<void> => {
-    const spacedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes probe-'))
-    const spacedCmd = path.join(spacedDir, 'hermes.cmd')
+    const spacedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dazai probe-'))
+    const spacedCmd = path.join(spacedDir, 'dazai.cmd')
     fs.writeFileSync(spacedCmd, '#!/bin/sh\nexit 0\n', { mode: 0o755 })
     fs.chmodSync(spacedCmd, 0o755)
 
@@ -136,26 +136,26 @@ test.skipIf(process.platform === 'win32')(
       // expected: the shell could not run the truncated command
     }
 
-    // verifyHermesCli wraps the same failure: off-Windows the helper is a
+    // verifyDazaiCli wraps the same failure: off-Windows the helper is a
     // no-op (POSIX sh truncates identically), so the spaced-path probe
     // reports the backend missing — exactly the #74064 symptom. The quoting
     // itself is covered by the windowsShellCommand unit tests and runs on
     // the Windows lane.
-    assert.equal(await verifyHermesCli(spacedCmd, { shell: true }), false)
+    assert.equal(await verifyDazaiCli(spacedCmd, { shell: true }), false)
 
     // Direct execution (shell: false) never goes through a shell, so a
     // spaced path works as-is — the fix must not leak into the non-shell path.
-    assert.equal(await verifyHermesCli(spacedCmd, { shell: false }), true)
+    assert.equal(await verifyDazaiCli(spacedCmd, { shell: false }), true)
 
     fs.rmSync(spacedDir, { recursive: true, force: true })
   }
 )
 
-test('resolveProbeTimeoutMs honours HERMES_PROBE_TIMEOUT_MS', () => {
+test('resolveProbeTimeoutMs honours DAZAI_PROBE_TIMEOUT_MS', () => {
   assert.equal(resolveProbeTimeoutMs({}), DEFAULT_PROBE_TIMEOUT_MS)
-  assert.equal(resolveProbeTimeoutMs({ HERMES_PROBE_TIMEOUT_MS: '30000' }), 30_000)
-  assert.equal(resolveProbeTimeoutMs({ HERMES_PROBE_TIMEOUT_MS: '0' }), DEFAULT_PROBE_TIMEOUT_MS)
-  assert.equal(resolveProbeTimeoutMs({ HERMES_PROBE_TIMEOUT_MS: 'nope' }), DEFAULT_PROBE_TIMEOUT_MS)
+  assert.equal(resolveProbeTimeoutMs({ DAZAI_PROBE_TIMEOUT_MS: '30000' }), 30_000)
+  assert.equal(resolveProbeTimeoutMs({ DAZAI_PROBE_TIMEOUT_MS: '0' }), DEFAULT_PROBE_TIMEOUT_MS)
+  assert.equal(resolveProbeTimeoutMs({ DAZAI_PROBE_TIMEOUT_MS: 'nope' }), DEFAULT_PROBE_TIMEOUT_MS)
   // Cap runaway values
-  assert.equal(resolveProbeTimeoutMs({ HERMES_PROBE_TIMEOUT_MS: '999999' }), 120_000)
+  assert.equal(resolveProbeTimeoutMs({ DAZAI_PROBE_TIMEOUT_MS: '999999' }), 120_000)
 })

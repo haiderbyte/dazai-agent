@@ -1,4 +1,4 @@
-import type { PersistedTurn } from '@hermes/shared'
+import type { PersistedTurn } from '@dazai/shared'
 import type { QueryClient } from '@tanstack/react-query'
 import { type MutableRefObject, useCallback, useEffect, useRef } from 'react'
 
@@ -83,7 +83,7 @@ interface MessageStreamOptions {
     runtimeSessionId?: string | null
   ) => Promise<void>
   queryClient: QueryClient
-  refreshHermesConfig: () => Promise<void>
+  refreshDazaiConfig: () => Promise<void>
   refreshSessions: () => Promise<void>
   sessionStateByRuntimeIdRef: MutableRefObject<Map<string, ClientSessionState>>
   updateSessionState: (
@@ -230,7 +230,7 @@ interface SettledTurnAnnouncement {
 
 /** What a settled turn tells the user outside the window. A failed turn gets
  *  its error alert — coalesced per backend for a full disk, since 24 failing
- *  subagents all describe one disk — and never a "Hermes finished". A healthy
+ *  subagents all describe one disk — and never a "Dazai finished". A healthy
  *  turn keeps the completion alert. A persistence / mid-turn disk-full failure
  *  lands here as a terminal frame, not a rejected prompt.submit, so its toast
  *  lives here too: a full disk never looks like a silent no-reply. */
@@ -285,7 +285,7 @@ export function useMessageStream({
   activeSessionIdRef,
   hydrateFromStoredSession,
   queryClient,
-  refreshHermesConfig,
+  refreshDazaiConfig,
   refreshSessions,
   sessionStateByRuntimeIdRef,
   updateSessionState
@@ -659,7 +659,7 @@ export function useMessageStream({
   // Page Visibility does not report every Windows/Linux focus transition.
   // Flush queued deltas on both signals so returning to a chat cannot leave a
   // completed chunk waiting for the next throttled timer.
-  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- timer-handle clear inside effect, not an atom mirror
+  // eslint-disable-next-line dazai-desktop/no-atom-mirrored-ref -- timer-handle clear inside effect, not an atom mirror
   useEffect(() => {
     const flushPendingDeltas = () => {
       if (flushHandleRef.current !== null) {
@@ -1347,7 +1347,7 @@ export function useMessageStream({
       updateSessionState(sessionId, state => {
         const groupId = state.pendingBranchGroup ?? undefined
         const prev = state.messages
-        const error = errorMessage.trim() || 'Hermes reported an error'
+        const error = errorMessage.trim() || 'Dazai reported an error'
         // The `error` event carries no descriptor; the dispatcher may recover
         // one from the text (SESSION_NOT_OWNED, disk_full) so the card gates
         // its buttons like a classified turn.
@@ -1414,7 +1414,7 @@ export function useMessageStream({
     finalizeInterimAssistantMessage,
     hydrateFromStoredSession,
     queryClient,
-    refreshHermesConfig,
+    refreshDazaiConfig,
     scheduleSessionsRefresh,
     sessionInterrupted,
     sessionStateByRuntimeIdRef,

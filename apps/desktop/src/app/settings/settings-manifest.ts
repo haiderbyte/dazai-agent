@@ -1,7 +1,7 @@
 import type { Translations } from '@/i18n'
 import { getRuntimeI18nLocale } from '@/i18n/runtime'
 import { isLocalGatewayTarget } from '@/lib/gateway-autostart'
-import { servedByHermesCloud } from '@/lib/hermes-cloud-host'
+import { servedByDazaiCloud } from '@/lib/dazai-cloud-host'
 import { hostHas } from '@/lib/host-capabilities'
 import { isBrowserHostedDesktop } from '@/lib/platform'
 import { NATIVE_NOTIFICATION_KINDS } from '@/store/native-notifications'
@@ -41,16 +41,16 @@ export const NATIVE_CONTROL_OFFERED = {
   /** Links leave a browser tab for another tab whatever this says; only the app has a pane to keep them in. */
   alwaysExternalLinks: nativeControl(() => hostHas('inAppLinks')),
   /** F12 is blocked in the main process; the Webapp's bridge has no such member. */
-  disableF12: nativeControl(() => Boolean(window.hermesDesktop?.setDisableF12)),
+  disableF12: nativeControl(() => Boolean(window.dazaiDesktop?.setDisableF12)),
   /** The power-save blocker lives in the main process, likewise. */
-  keepAwake: nativeControl(() => Boolean(window.hermesDesktop?.setKeepAwake)),
+  keepAwake: nativeControl(() => Boolean(window.dazaiDesktop?.setKeepAwake)),
   /** The Marketplace is searched by the main process; the Webapp's bridge answers every query with nothing. */
   themeMarketplace: nativeControl(() => !isBrowserHostedDesktop())
 }
 
 // Same gate as the row itself (`useGatewayAutostartShown`): a remote window never gets a hit for it.
 const gatewayAutostartSearchable = () =>
-  Boolean(window.hermesDesktop?.gatewayService) && isLocalGatewayTarget($connection.get())
+  Boolean(window.dazaiDesktop?.gatewayService) && isLocalGatewayTarget($connection.get())
 
 type AppearanceCopy = Translations['settings']['appearance']
 type TitledKey = { [K in keyof AppearanceCopy]: K extends `${infer Base}Title` ? Base : never }[keyof AppearanceCopy]
@@ -242,7 +242,7 @@ export const SETTINGS_MANIFEST = {
     minimizeToTray: {
       subpage: 'window-layout',
       keywords: ['tray', 'background', 'minimize', 'dock', 'taskbar', 'menu bar'],
-      available: () => Boolean(window.hermesDesktop?.minimizeToTray),
+      available: () => Boolean(window.dazaiDesktop?.minimizeToTray),
       copy: t => ({ label: t.settings.config.minimizeToTrayTitle, description: t.settings.config.minimizeToTrayDesc })
     },
     translucency: {
@@ -438,13 +438,13 @@ export const SETTINGS_MANIFEST = {
     hudModifier: {
       subpage: 'hud-gesture',
       keywords: ['HUD', 'summon', 'modifier', 'tap', 'Ctrl', 'Alt', 'Command', 'Option'],
-      available: () => Boolean(window.hermesDesktop?.hudModifier),
+      available: () => Boolean(window.dazaiDesktop?.hudModifier),
       copy: t => ({ label: t.settings.hudModifier.title, description: t.settings.hudModifier.description })
     },
     screenshot: {
       subpage: 'screen-capture',
       keywords: ['screenshot', 'screen capture', 'window', 'attach', 'command keys'],
-      available: () => Boolean(window.hermesDesktop?.screenshot),
+      available: () => Boolean(window.dazaiDesktop?.screenshot),
       copy: t => ({ label: t.settings.screenshot.enabledTitle, description: t.settings.screenshot.enabledDesc })
     }
   },
@@ -567,8 +567,8 @@ export const SETTINGS_MANIFEST = {
   },
   about: {
     updates: {
-      // A Webapp served by Hermes Cloud renders no Updates section.
-      available: () => !servedByHermesCloud(),
+      // A Webapp served by Dazai Cloud renders no Updates section.
+      available: () => !servedByDazaiCloud(),
       subpage: 'updates',
       keywords: ['update', 'auto update', 'download', 'release', 'version'],
       copy: t => ({ label: t.settings.about.updates })

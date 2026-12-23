@@ -1,5 +1,5 @@
 /**
- * Desktop's refused Hermes Cloud sign-in, carried across Electron's IPC as a value, never as text.
+ * Desktop's refused Dazai Cloud sign-in, carried across Electron's IPC as a value, never as text.
  *
  * A main handler that can refuse (`withCloudSignInSentinel` in electron/cloud-auth-errors.ts)
  * RESOLVES with a main-owned envelope EVERY time: `ipcOk(value)` for its answer (remote JSON
@@ -12,7 +12,7 @@
  * in src/lib/browser-transport.ts).
  */
 
-export const CLOUD_SIGNIN_IPC_KEY = '__hermesCloudSignIn__'
+export const CLOUD_SIGNIN_IPC_KEY = '__dazaiCloudSignIn__'
 
 /** What a refused Nous login says: the machine's row and the portal's reason. */
 export interface CloudSignInIpcFacts {
@@ -22,13 +22,13 @@ export interface CloudSignInIpcFacts {
 }
 
 /** Main's answer to a refusable invoke: always one of these, never a bare value. */
-export type HermesIpcResult<T> =
-  | { hermesIpc: 'transfer-target-changed' }
-  | { facts: CloudSignInIpcFacts; hermesIpc: 'cloud-signin' }
-  | { hermesIpc: 'not-found'; message: string }
-  | { hermesIpc: 'ok'; value: T }
+export type DazaiIpcResult<T> =
+  | { dazaiIpc: 'transfer-target-changed' }
+  | { facts: CloudSignInIpcFacts; dazaiIpc: 'cloud-signin' }
+  | { dazaiIpc: 'not-found'; message: string }
+  | { dazaiIpc: 'ok'; value: T }
 
-export type CloudSignInIpcSentinel = { facts: CloudSignInIpcFacts; hermesIpc: 'cloud-signin' }
+export type CloudSignInIpcSentinel = { facts: CloudSignInIpcFacts; dazaiIpc: 'cloud-signin' }
 
 /** The rejection preload hands the renderer: the facts, plus a message for generic readers. */
 export interface CloudSignInIpcRejection {
@@ -37,18 +37,18 @@ export interface CloudSignInIpcRejection {
   name: 'CloudSignInRequired'
 }
 
-export function ipcOk<T>(value: T): HermesIpcResult<T> {
-  return { hermesIpc: 'ok', value }
+export function ipcOk<T>(value: T): DazaiIpcResult<T> {
+  return { dazaiIpc: 'ok', value }
 }
 
-export function ipcNotFound(message: string): HermesIpcResult<never> {
-  return { hermesIpc: 'not-found', message }
+export function ipcNotFound(message: string): DazaiIpcResult<never> {
+  return { dazaiIpc: 'not-found', message }
 }
 
 export function cloudSignInIpcSentinel(facts: CloudSignInIpcFacts): CloudSignInIpcSentinel {
   return {
     facts: { connectionId: facts.connectionId, detail: facts.detail, reason: facts.reason },
-    hermesIpc: 'cloud-signin'
+    dazaiIpc: 'cloud-signin'
   }
 }
 
@@ -73,16 +73,16 @@ export function cloudSignInIpcFacts(value: unknown): CloudSignInIpcFacts | null 
 }
 
 /** Preload's half: the envelope's answer, or its refusal / expected 404 as the rejection. */
-export function unwrapCloudSignInIpc<T>(result: HermesIpcResult<T>): T {
-  if (result.hermesIpc === 'ok') {
+export function unwrapCloudSignInIpc<T>(result: DazaiIpcResult<T>): T {
+  if (result.dazaiIpc === 'ok') {
     return result.value
   }
 
-  if (result.hermesIpc === 'not-found') {
+  if (result.dazaiIpc === 'not-found') {
     throw new Error(result.message)
   }
 
-  if (result.hermesIpc === 'transfer-target-changed') {
+  if (result.dazaiIpc === 'transfer-target-changed') {
     throw result
   }
 

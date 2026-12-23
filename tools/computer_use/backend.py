@@ -16,7 +16,7 @@ from agent.provider_base import ProviderBase
 # Exact capture note for a local macOS window that yielded no pixels and no elements (no probe ran).
 MAC_EMPTY_CAPTURE_HINT = ("macOS returned no pixels or elements for this window; CuaDriver may be missing Accessibility "
                           "or Screen Recording permission. Check CuaDriver under System Settings > Privacy & Security "
-                          "> Accessibility and Screen Recording, then run `hermes computer-use doctor`")
+                          "> Accessibility and Screen Recording, then run `dazai computer-use doctor`")
 
 
 @dataclass
@@ -72,7 +72,7 @@ class ActionResult:
     ``structuredContent`` leaves them ``None``, behavior unchanged.
 
     Beyond the transport-level ``ok`` flag, this carries cua-driver's structured action verdict so the model
-    can follow the documented verify → escalate ladder (NousResearch/hermes-agent#67052).
+    can follow the documented verify → escalate ladder (NousResearch/dazai-agent#67052).
     """
 
     ok: bool
@@ -204,7 +204,7 @@ class ComputerUseProvider(ProviderBase):
 
     @abstractmethod
     def create_backend(self, *, permission_mode: str) -> ComputerUseBackend:
-        """A fresh, unstarted backend for one Hermes session (the tool calls ``start()``/``stop()``).
+        """A fresh, unstarted backend for one Dazai session (the tool calls ``start()``/``stop()``).
         ``permission_mode`` is ``standard`` | ``bounded`` | ``unrestricted`` (approval bypass active)."""
 
     def is_available(self) -> bool:
@@ -212,6 +212,6 @@ class ComputerUseProvider(ProviderBase):
         return True
 
     def doctor(self) -> Optional[int]:
-        """``hermes computer-use doctor`` for this backend: print findings, return the exit code.
+        """``dazai computer-use doctor`` for this backend: print findings, return the exit code.
         ``None`` (default) means the backend ships no doctor."""
         return None

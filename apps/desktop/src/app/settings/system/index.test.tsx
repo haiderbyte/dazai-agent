@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type * as HermesModule from '@/hermes'
+import type * as DazaiModule from '@/dazai'
 import { $connection } from '@/store/session'
 import { $shellChoice } from '@/store/shell-variant'
 
@@ -25,15 +25,15 @@ const mocks = vi.hoisted(() => ({
     gateway_running: true,
     gateway_state: 'open',
     gateway_updated_at: null,
-    hermes_home: '',
+    dazai_home: '',
     latest_config_version: 1,
     release_date: '',
     version: '1.2.3'
   }))
 }))
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesModule>()),
+vi.mock('@/dazai', async importOriginal => ({
+  ...(await importOriginal<typeof DazaiModule>()),
   getActionStatus: vi.fn(async () => ({ exit_code: 0, lines: [], name: '', pid: null, running: false })),
   getCuratorStatus: mocks.getCuratorStatus,
   getLogs: mocks.getLogs,
@@ -104,8 +104,8 @@ it('opens the Logs section from a #logs link', () => {
 })
 
 it('renders Startup on local native installs', () => {
-  const originalDesktop = window.hermesDesktop
-  window.hermesDesktop = {
+  const originalDesktop = window.dazaiDesktop
+  window.dazaiDesktop = {
     ...originalDesktop,
     gatewayService: {
       get: vi.fn(async () => ({
@@ -128,7 +128,7 @@ it('renders Startup on local native installs', () => {
 
     expect(screen.getByRole('heading', { name: 'Startup' })).toBeTruthy()
   } finally {
-    window.hermesDesktop = originalDesktop
+    window.dazaiDesktop = originalDesktop
     $connection.set(null)
   }
 })

@@ -15,7 +15,7 @@ from typing import Any
 
 from agent.message_sanitization import sanitize_outbound_kwargs, strip_images_for_rejecting_model
 from agent.prompt_cache_lifecycle import cancel_prompt_cache_warming, start_in_flight_prompt_cache_warming
-from hermes_cli.observability.shared_metrics_efficiency import observe_request_prefix, observe_request_tools
+from dazai_cli.observability.shared_metrics_efficiency import observe_request_prefix, observe_request_tools
 from utils import env_var_enabled
 
 logger = logging.getLogger("agent.conversation_loop")
@@ -71,7 +71,7 @@ def _fire_pre_api_request_hook(
     if begin_loop_aux_attempt(agent, api_kwargs, api_request_id):
         return  # a plugin session fork: auxiliary work, never a turn request
     try:
-        from hermes_cli.lifecycle import has_hook, invoke_hook as _invoke_hook
+        from dazai_cli.lifecycle import has_hook, invoke_hook as _invoke_hook
         if has_hook("pre_api_request"):
             request_messages = api_kwargs.get("messages")
             if not isinstance(request_messages, list):
@@ -165,7 +165,7 @@ def build_request_payload(
     if agent._empty_content_retries > 0 and agent._is_openrouter_url():
         _set_extra_header(api_kwargs, "X-OpenRouter-Cache", "false")
     _apply_user_turn_request_headers(agent, api_kwargs)
-    from hermes_cli.middleware import RequestBlocked, SdkMiddlewareError, apply_llm_request_middleware
+    from dazai_cli.middleware import RequestBlocked, SdkMiddlewareError, apply_llm_request_middleware
     try:
         _llm_request_mw = apply_llm_request_middleware(
             api_kwargs, task_id=effective_task_id, turn_id=turn_id, api_request_id=api_request_id,
@@ -217,7 +217,7 @@ def build_api_request(
         effective_task_id=effective_task_id, turn_id=turn_id,
     )
 
-    if env_var_enabled("HERMES_DUMP_REQUESTS"):
+    if env_var_enabled("DAZAI_DUMP_REQUESTS"):
         agent._dump_api_request_debug(api_kwargs, reason="preflight")
 
     # Private to the in-process MoA facade; added after middleware/hooks/debug dumps so
@@ -253,7 +253,7 @@ def handle_refused_api_attempt(agent: Any, state: Any, exc: BaseException) -> di
     """Withhold the first blocked user prompt, refund the unsent attempt, and end the turn.
     A policy veto is a completed turn; a crashed plugin wrapper is a failed one."""
     from agent.conversation_loop import _turn_without_loop
-    from hermes_cli.middleware import RequestBlocked, SdkMiddlewareError
+    from dazai_cli.middleware import RequestBlocked, SdkMiddlewareError
 
     if isinstance(exc, SdkMiddlewareError):
         state.failed = True

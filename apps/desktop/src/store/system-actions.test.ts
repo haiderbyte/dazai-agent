@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile } from '@/api/client'
-import type * as HermesApi from '@/hermes'
+import type * as DazaiApi from '@/dazai'
 import {
   $agentPluginsPendingRestart,
   clearAgentPluginRestartRequired,
@@ -20,8 +20,8 @@ const getActionStatus = vi.fn()
 const restartGateway = vi.fn()
 const getStatus = vi.fn(async (): Promise<Record<string, unknown>> => ({}))
 
-vi.mock('@/hermes', async importOriginal => ({
-  ...(await importOriginal<typeof HermesApi>()),
+vi.mock('@/dazai', async importOriginal => ({
+  ...(await importOriginal<typeof DazaiApi>()),
   getActionStatus: (name: string, timeout?: number) => getActionStatus(name, timeout),
   getStatus: () => getStatus(),
   restartGateway: () => restartGateway()

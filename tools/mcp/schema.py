@@ -399,8 +399,8 @@ def format_mcp_reconcile_notice(
 
 
 def _cache_path() -> Path:
-    from hermes_constants import get_hermes_home  # health: allow PLC0415 -- avoid early constants import
-    return get_hermes_home() / "cache" / _CACHE_FILENAME
+    from dazai_constants import get_dazai_home  # health: allow PLC0415 -- avoid early constants import
+    return get_dazai_home() / "cache" / _CACHE_FILENAME
 
 
 def config_fingerprint(config: dict) -> str:

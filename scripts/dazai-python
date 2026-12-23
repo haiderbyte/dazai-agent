@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run Python in this checkout's environment: `scripts/dazai-python ARGS...`.
+#
+# A GitHub Actions job runs the interpreter setup-pm exported as DAZAI_PYTHON,
+# so a recipe never re-runs setup on a runner. Anywhere else DAZAI_PYTHON may
+# be inherited from a wrapped `dazai` (a release venv without the dev tools),
+# so scripts/run-in-dazai-env applies (and if stale, syncs) the environment
+# `source ./activate` gives a shell.
+set -euo pipefail
+
+if [ "${GITHUB_ACTIONS:-}" = true ] && [ -z "${__DAZAI_ACTIVATED:-}" ] && [ -n "${DAZAI_PYTHON:-}" ] \
+    && [ -x "$DAZAI_PYTHON" ]; then
+    exec "$DAZAI_PYTHON" "$@"
+fi
+exec "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/run-in-dazai-env" python "$@"

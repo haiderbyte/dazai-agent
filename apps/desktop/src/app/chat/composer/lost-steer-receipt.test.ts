@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { JsonRpcGatewayError } from '@hermes/shared'
+import { JsonRpcGatewayError } from '@dazai/shared'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { $queuedPromptsBySession } from '@/store/composer-queue'

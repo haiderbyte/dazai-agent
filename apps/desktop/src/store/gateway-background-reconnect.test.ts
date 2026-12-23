@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { type GatewayEvent } from '@hermes/shared'
+import { type GatewayEvent } from '@dazai/shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { HermesGateway } from '@/api/client'
+import { DazaiGateway } from '@/api/client'
 
 import { connectionWire } from './connection-wire'
 import {
@@ -36,7 +36,7 @@ const history: SequencedEvent[] = []
 const onEvent = vi.fn<(event: GatewayEvent) => void>()
 const onActiveRouteChanged = vi.fn()
 const ambient = vi.fn<() => Promise<never>>()
-let primary: HermesGateway
+let primary: DazaiGateway
 
 class NetworkSocket extends EventTarget {
   static readonly CONNECTING = 0
@@ -143,7 +143,7 @@ beforeEach(async () => {
   sockets.length = 0
   history.length = 0
   vi.clearAllMocks()
-  ;(window as unknown as { hermesDesktop: unknown }).hermesDesktop = {
+  ;(window as unknown as { dazaiDesktop: unknown }).dazaiDesktop = {
     getConnectionFor: vi.fn(async () => ({
       ...owner,
       authMode: 'token',
@@ -159,7 +159,7 @@ beforeEach(async () => {
     onEvent,
     onActiveRouteChanged
   })
-  primary = new HermesGateway()
+  primary = new DazaiGateway()
   const connected = primary.connect('wss://h2-local.invalid/api/ws')
   await vi.advanceTimersByTimeAsync(1)
   await connected
@@ -173,7 +173,7 @@ afterEach(() => {
   primary.close()
   setPrimaryGateway(null)
   setPrimaryGatewayConnectionId(null)
-  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
+  delete (window as unknown as { dazaiDesktop?: unknown }).dazaiDesktop
   vi.clearAllTimers()
   vi.useRealTimers()
   vi.restoreAllMocks()
@@ -184,7 +184,7 @@ describe('background remote turn reconnect', () => {
   it('keeps a retained secondary closed after sign-out without disturbing the primary', async () => {
     let end!: (id: string) => void
     const getGatewayWsUrlFor = vi.fn(async () => `${remoteUrl}&desktop_login=secondary`)
-    Object.assign(window.hermesDesktop, {
+    Object.assign(window.dazaiDesktop, {
       getGatewayWsUrlFor,
       onRemoteLogout: (callback: typeof end) => { end = callback }
     })
@@ -325,7 +325,7 @@ describe('background remote turn reconnect', () => {
       } else if (cleanup === 'prune') {
         pruneSecondaryGateways(new Set())
       } else {
-        vi.mocked(window.hermesDesktop!.getConnectionFor!).mockRejectedValueOnce(
+        vi.mocked(window.dazaiDesktop!.getConnectionFor!).mockRejectedValueOnce(
           new Error(`No connection with id "${owner.connectionId}"`)
         )
       }

@@ -5,7 +5,7 @@ These tests write real rows into a temp ``state.db`` through the module's own pe
 
 import pytest
 
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from dazai_constants import reset_dazai_home_override, set_dazai_home_override
 from agent.subagents import background as ad
 from persistence.authority import coordination as coordination_spec
 
@@ -13,9 +13,9 @@ from persistence.authority import coordination as coordination_spec
 @pytest.fixture(autouse=True)
 def home(tmp_path):
     ad._reset_for_tests()
-    token = set_hermes_home_override(str(tmp_path))
+    token = set_dazai_home_override(str(tmp_path))
     yield tmp_path
-    reset_hermes_home_override(token)
+    reset_dazai_home_override(token)
     ad._reset_for_tests()
 
 

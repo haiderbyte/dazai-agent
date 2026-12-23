@@ -1,4 +1,4 @@
-import type { ConnectorAccountRow } from '@hermes/shared'
+import type { ConnectorAccountRow } from '@dazai/shared'
 
 import type { McpToolsFilter } from '@/lib/mcp-tool-filter'
 

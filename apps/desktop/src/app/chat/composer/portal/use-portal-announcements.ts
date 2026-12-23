@@ -80,9 +80,9 @@ export function usePortalAnnouncements({
     previous.current.busy = busy
 
     if (busy && !wasBusy) {
-      announce(c.hermesWorking)
+      announce(c.dazaiWorking)
     }
-  }, [announce, busy, c.hermesWorking])
+  }, [announce, busy, c.dazaiWorking])
 
   useEffect(() => {
     const wasActive = previous.current.conversationActive
@@ -98,7 +98,7 @@ export function usePortalAnnouncements({
 
     if (conversationActive && wasActive) {
       if (conversationMuted && !wasMuted) {
-        announce(c.hermesMuted(agentName))
+        announce(c.dazaiMuted(agentName))
       }
 
       if (!conversationMuted && wasMuted) {

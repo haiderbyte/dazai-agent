@@ -23,12 +23,12 @@ async def _crashed_chat(tmp_path, monkeypatch, chats=('42',), send=None):
     from gateway.run import GatewayRunner
     from gateway.session_authority import initialize_session_authority
     from gateway.session_ingress_context import native_callback, register_transport_home
-    from hermes_constants import get_hermes_home
+    from dazai_constants import get_dazai_home
     from tests.gateway.test_command_bypass_active_session import _StubAdapter
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('DAZAI_HOME', str(tmp_path))
     monkeypatch.setenv('TELEGRAM_ALLOWED_USERS', '42')
-    monkeypatch.setattr('gateway.run._hermes_home', tmp_path)
+    monkeypatch.setattr('gateway.run._dazai_home', tmp_path)
     runner = GatewayRunner(GatewayConfig(multiplex_profiles=False, sessions_dir=tmp_path / 'sessions'))
     adapter = _StubAdapter(PlatformConfig(enabled=True, token='fixture', typing_indicator=False), Platform.TELEGRAM)
     sent = []
@@ -52,7 +52,7 @@ async def _crashed_chat(tmp_path, monkeypatch, chats=('42',), send=None):
             admitted = []
             for text in (f'book the flight {chat}', f'and a hotel {chat}'):
                 event = MessageEvent(text=text, source=source, message_id=text)
-                with native_callback(runner, event, get_hermes_home()):
+                with native_callback(runner, event, get_dazai_home()):
                     admitted.append(await dead.admit_native(event))
             # Running when the process died.
             lost = dead.persistence.admissions.claim(epoch=dead.epoch, session_id=admitted[0].ref.session_id)
@@ -100,7 +100,7 @@ async def test_a_message_redelivered_before_recovery_gets_one_notice_and_no_paus
     from gateway.run_runtime import recover_profile_native_sessions
     from gateway.session_ingress import admit_message
     from gateway.session_ingress_context import native_callback
-    from hermes_constants import get_hermes_home
+    from dazai_constants import get_dazai_home
     async with _crashed_chat(tmp_path, monkeypatch) as (runner, booted, rows, sent):
         chat = rows['42']
         booted._schedule = lambda ref: None
@@ -112,7 +112,7 @@ async def test_a_message_redelivered_before_recovery_gets_one_notice_and_no_paus
                 return False                  # this caller saw no unknown row left to settle
             monkeypatch.setattr(session_unattended_unknown, 'settle_unattended_unknown', lost_the_race)
         again = MessageEvent(text='book the flight 42', source=chat.source, message_id='book the flight 42')
-        with native_callback(runner, again, get_hermes_home()):
+        with native_callback(runner, again, get_dazai_home()):
             reply = await admit_message(booted, again)
         await recover_profile_native_sessions(runner, booted)
         await _notices_sent(booted)
@@ -137,7 +137,7 @@ async def test_a_settled_lost_turn_s_one_notice_is_sent_however_its_caller_ends(
     from gateway.run_runtime import recover_profile_native_sessions, settle_gateway_runtime
     from gateway.session_ingress import admit_message
     from gateway.session_ingress_context import native_callback
-    from hermes_constants import get_hermes_home
+    from dazai_constants import get_dazai_home
     entered, release, closed = asyncio.Event(), asyncio.Event(), asyncio.Event()
 
     async def slow_send(chat_id, content):
@@ -164,7 +164,7 @@ async def test_a_settled_lost_turn_s_one_notice_is_sent_however_its_caller_ends(
                 return record
             monkeypatch.setattr(repo, 'resolve_unknown', committed_then_cancelled)
             again = MessageEvent(text='book the flight 42', source=chat.source, message_id='book the flight 42')
-            with native_callback(runner, again, get_hermes_home()):
+            with native_callback(runner, again, get_dazai_home()):
                 handler.append(asyncio.create_task(admit_message(booted, again)))
             with contextlib.suppress(asyncio.CancelledError):
                 await handler[0]

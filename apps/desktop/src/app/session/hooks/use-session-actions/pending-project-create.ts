@@ -1,7 +1,7 @@
-import { randomUuid } from '@hermes/shared'
+import { randomUuid } from '@dazai/shared'
 
 import type { WorkspaceMode } from '@/contrib/types'
-import type { SessionCreateResponse } from '@/hermes'
+import type { SessionCreateResponse } from '@/dazai'
 import { agentSidebarKey, type AgentSidebarOwner } from '@/store/agent-sidebar-preferences'
 import { activeGatewayConnectionId } from '@/store/gateway'
 import {

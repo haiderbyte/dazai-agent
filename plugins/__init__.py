@@ -1,1 +1,1 @@
-# Hermes plugins package
+# Dazai plugins package

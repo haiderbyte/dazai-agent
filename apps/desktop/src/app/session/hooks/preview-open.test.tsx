@@ -1,4 +1,4 @@
-import type { GatewayEvent } from '@hermes/shared'
+import type { GatewayEvent } from '@dazai/shared'
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -78,7 +78,7 @@ describe('preview routing', () => {
     closeRightRail()
     window.localStorage.clear()
 
-    Object.defineProperty(window, 'hermesDesktop', {
+    Object.defineProperty(window, 'dazaiDesktop', {
       configurable: true,
       value: { normalizePreviewTarget: vi.fn(async (target: string) => fileTarget(target)) }
     })
@@ -173,7 +173,7 @@ describe('preview routing', () => {
       })
 
       expect($previewTabs.get()).toHaveLength(0)
-      expect(window.hermesDesktop.normalizePreviewTarget).not.toHaveBeenCalled()
+      expect(window.dazaiDesktop.normalizePreviewTarget).not.toHaveBeenCalled()
     })
 
     it('does not open a preview off the back of a tool result', async () => {
@@ -236,7 +236,7 @@ describe('preview routing', () => {
       await emitPreviewClose('https://example.com/dashboard')
 
       expect($previewTabs.get()).toHaveLength(0)
-      expect(window.localStorage.getItem('hermes.desktop.previewTabs.v2')).toBeNull()
+      expect(window.localStorage.getItem('dazai.desktop.previewTabs.v2')).toBeNull()
     })
 
     it('does not remove a popped Browser tab through the persisted-url fallback', async () => {

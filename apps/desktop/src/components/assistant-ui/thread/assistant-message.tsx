@@ -9,7 +9,7 @@ import {
   useMessageRuntime,
   useThreadRuntime
 } from '@assistant-ui/react'
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { LOCAL_CONNECTION_ID } from '@dazai/shared'
 import { useStore } from '@nanostores/react'
 import { type FC, type ReactNode, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useInRouterContext, useNavigate } from 'react-router'
@@ -983,7 +983,7 @@ const withHaptic = (fn: () => void) => () => {
   fn()
 }
 
-// The profile whose Hermes home this chat runs in (a Bot chat owns its own).
+// The profile whose Dazai home this chat runs in (a Bot chat owns its own).
 function useOwnerProfile(): string | null | undefined {
   const gatewayProfile = useStore($activeGatewayProfile)
 
@@ -1020,7 +1020,7 @@ function useOwnerRemote(): boolean {
   return ownerRunsRemotely(connectionId, ambientMode)
 }
 
-// Open a folder under the profile's Hermes home in the OS file manager (via its logs root).
+// Open a folder under the profile's Dazai home in the OS file manager (via its logs root).
 // A chat owned by another machine's gateway has no such folder on this disk, and opening a
 // same-named local one would point the user at the wrong disk.
 async function openProfileDir(
@@ -1034,7 +1034,7 @@ async function openProfileDir(
   }
 
   try {
-    const root = await window.hermesDesktop?.logsRoot?.(normalizeProfileKey(profile))
+    const root = await window.dazaiDesktop?.logsRoot?.(normalizeProfileKey(profile))
 
     if (!root) {
       notifyError(new Error('logs root unavailable'), failedMessage)
@@ -1042,7 +1042,7 @@ async function openProfileDir(
       return
     }
 
-    const result = await window.hermesDesktop?.openDir?.(resolve(root))
+    const result = await window.dazaiDesktop?.openDir?.(resolve(root))
 
     if (result && !result.ok) {
       notifyError(new Error(result.error || 'open failed'), failedMessage)
@@ -1176,7 +1176,7 @@ const ErrorDetailsBlock: FC<{ errorText: string; hidden: boolean; id: string; su
           label={copy.errorDetailsCopy}
           text={diagnosticsText}
         />
-        {window.hermesDesktop?.logsRoot && (
+        {window.dazaiDesktop?.logsRoot && (
           <button
             className="aui-error-details-link"
             // These are THIS desktop's log files, always on this machine even
@@ -1205,7 +1205,7 @@ const ErrorCardActionRow: FC<{ surface?: ErrorSurface }> = ({ surface }) => {
   const actions = errorCardActions(surface)
   // A remote disk has no folder on this machine to open: Retry is the action
   // left once the user frees space there, so it takes the primary slot.
-  const folderActionHidden = remote && actions.primary === 'open_hermes_folder'
+  const folderActionHidden = remote && actions.primary === 'open_dazai_folder'
   const primary = folderActionHidden ? (actions.secondary ?? (surface?.toolsMayHaveRun ? null : 'retry')) : actions.primary
   const secondary = folderActionHidden ? undefined : actions.secondary
 
@@ -1246,7 +1246,7 @@ const textButton = (className: string, onClick: () => void, label: ReactNode) =>
 
 // Out of credits runs the same recovery as the banner and toast: the failing provider's own
 // billing page (Nous → Settings → Billing). A plan limit is Nous billing. Without this chat's
-// billing descriptor Hermes doesn't know where a third-party provider bills, so no button.
+// billing descriptor Dazai doesn't know where a third-party provider bills, so no button.
 const sameProvider = (a?: string | null, b?: string | null) =>
   Boolean(a && b && a.trim().toLowerCase() === b.trim().toLowerCase())
 
@@ -1359,9 +1359,9 @@ const ERROR_ACTION_RENDERERS: Record<ErrorActionId, (ctx: ErrorActionContext) =>
   start_new_session: ({ className, copy, link }) =>
     textButton(className, requestFreshSession, link ? copy.errorStartNewChatLink : copy.errorStartNewSession),
   edit_message: ({ className, copy }) => <EditPreviousMessageAction className={className} label={copy.editMessage} />,
-  open_hermes_folder: ({ className, copy, ownerProfile, remote }) =>
-    // The owner's Hermes home lives on the gateway's disk, not this one.
-    remote || !window.hermesDesktop?.logsRoot
+  open_dazai_folder: ({ className, copy, ownerProfile, remote }) =>
+    // The owner's Dazai home lives on the gateway's disk, not this one.
+    remote || !window.dazaiDesktop?.logsRoot
       ? null
       : textButton(
           className,
@@ -1369,10 +1369,10 @@ const ERROR_ACTION_RENDERERS: Record<ErrorActionId, (ctx: ErrorActionContext) =>
             void openProfileDir(
               ownerProfile,
               root => root.replace(/[\\/]+logs[\\/]*$/, ''),
-              copy.errorOpenHermesFolderFailed,
+              copy.errorOpenDazaiFolderFailed,
               remote
             ),
-          copy.errorOpenHermesFolder
+          copy.errorOpenDazaiFolder
         ),
   continue: ({ className, copy, target }) =>
     textButton(className, () => continueCutOffReply(target), copy.errorContinue),

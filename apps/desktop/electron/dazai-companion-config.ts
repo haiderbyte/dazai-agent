@@ -1,5 +1,5 @@
 // Dazai companion settings — one JSON file shared by the Electron app and the
-// Python agent backend (both resolve it under HERMES_HOME). Pure data + pure
+// Python agent backend (both resolve it under DAZAI_HOME). Pure data + pure
 // helpers so the defaults, sanitising and patching are unit-testable without
 // Electron.
 

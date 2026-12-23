@@ -1,4 +1,4 @@
-import type { SessionWorktree, SessionWorktreesResult } from '@hermes/shared'
+import type { SessionWorktree, SessionWorktreesResult } from '@dazai/shared'
 import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useRef } from 'react'
 

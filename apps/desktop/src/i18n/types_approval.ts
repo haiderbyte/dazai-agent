@@ -43,7 +43,7 @@ export interface ApprovalCopy {
   boundary: ApprovalBoundaryCopy
 }
 
-/** The facts under the runs-on line (approval/boundary.py), each labelled by how Hermes knows it. */
+/** The facts under the runs-on line (approval/boundary.py), each labelled by how Dazai knows it. */
 export interface ApprovalBoundaryCopy {
   hostLabel: string
   toolHost: string

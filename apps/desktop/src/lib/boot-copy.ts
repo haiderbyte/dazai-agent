@@ -20,12 +20,12 @@ export function sshAttachMessage(message: string): string {
   )
 }
 
-type BootStepKey = 'startingDesktopConnection' | 'startingHermesDesktop'
+type BootStepKey = 'startingDesktopConnection' | 'startingDazaiDesktop'
 
 /** The Webapp step that replaces each native step (see `boot.webapp.steps`). */
 const WEBAPP_STEP: Record<BootStepKey, string> = {
   startingDesktopConnection: 'boot.webapp.steps.startingConnection',
-  startingHermesDesktop: 'boot.webapp.steps.startingHermes'
+  startingDazaiDesktop: 'boot.webapp.steps.startingDazai'
 }
 
 export function bootStepCopy(key: BootStepKey): string {

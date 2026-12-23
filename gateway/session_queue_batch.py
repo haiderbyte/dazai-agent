@@ -21,7 +21,7 @@ def _viewer_key(row):
     # A quote reply owns its display metadata: batching it as a follower would drop the
     # reply_to, and batching a follower onto it would misattribute the quoted message.
     if (not is_viewer_input(row) or payload.get('finite') or payload.get('unattended')
-            or payload.get('hermes_launched') or 'kanban_card_v1' in payload
+            or payload.get('dazai_launched') or 'kanban_card_v1' in payload
             or payload['text'].lstrip().startswith('/') or display.get('kind')
             or display.get('reply_to')):
         return None
@@ -180,8 +180,8 @@ def _refresh_resumes(authority, store, ref, rows):
     from pathlib import Path
     from gateway.run import _profile_runtime_scope
     from gateway.session_ancillary import physical_target
-    from hermes_cli.goal_command import refresh_resume
-    from hermes_cli.goals import GoalManager
+    from dazai_cli.goal_command import refresh_resume
+    from dazai_cli.goals import GoalManager
 
     with _profile_runtime_scope(Path(authority.profile_id), hydrate_secrets=False):
         mgr = GoalManager(store.lineage.tip(physical_target(authority, ref)))

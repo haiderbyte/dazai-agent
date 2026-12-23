@@ -7,7 +7,7 @@ import {
   setSessionStartedAt
 } from '@/store/session'
 import { broadcastSessionsChanged } from '@/store/session-sync'
-import type { SessionCreateResponse } from '@/types/hermes'
+import type { SessionCreateResponse } from '@/types/dazai'
 
 import { sessionRoute } from '../../../routes'
 import { routeTargetFromToken } from '../session-context-drift'

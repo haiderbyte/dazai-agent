@@ -52,7 +52,7 @@ class DazaiPolicyTest(unittest.TestCase):
         result = dazai_policy.evaluate_command(cfg, "ls -la")
         self.assertEqual(result["decision"], "allow")
 
-    def test_prompt_without_desktop_bridge_is_left_to_hermes(self):
+    def test_prompt_without_desktop_bridge_is_left_to_dazai(self):
         refusal = dazai_policy.guard_tool_call("terminal", {"command": "echo hi"})
         self.assertIsNone(refusal)
 

@@ -31,8 +31,8 @@ from typing import Callable, Optional
 
 logger = logging.getLogger(__name__)
 
-_THREAD_NAME = "hermes-periodic-scheduler"
-_CALLBACK_THREAD_PREFIX = "hermes-periodic-callback"
+_THREAD_NAME = "dazai-periodic-scheduler"
+_CALLBACK_THREAD_PREFIX = "dazai-periodic-callback"
 
 
 class ScheduledHandle:

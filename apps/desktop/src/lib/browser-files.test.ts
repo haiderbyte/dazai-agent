@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { HermesApiRequest } from '@/global'
+import type { DazaiApiRequest } from '@/global'
 
 import { createBrowserFilesBridge } from './browser-files'
 import type { BrowserBootstrap } from './browser-transport'
@@ -19,8 +19,8 @@ afterEach(() => {
 
 describe('createBrowserFilesBridge', () => {
   it('wires renamePath through POST /api/fs/rename with the active profile', async () => {
-    const apiMock = vi.fn(async (_request: HermesApiRequest) => ({ ok: true, path: '/srv/work/renamed.md' }))
-    const api = <T,>(request: HermesApiRequest) => apiMock(request) as Promise<T>
+    const apiMock = vi.fn(async (_request: DazaiApiRequest) => ({ ok: true, path: '/srv/work/renamed.md' }))
+    const api = <T,>(request: DazaiApiRequest) => apiMock(request) as Promise<T>
     const files = createBrowserFilesBridge({
       api,
       bootstrap,

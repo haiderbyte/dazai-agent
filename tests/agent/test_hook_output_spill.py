@@ -12,7 +12,7 @@ from agent import hook_output_spill as hos
 class GetSpillConfigTests(unittest.TestCase):
 
     def test_load_config_exception_is_swallowed(self):
-        with patch("hermes_cli.config.load_config", side_effect=RuntimeError("bad")):
+        with patch("dazai_cli.config.load_config", side_effect=RuntimeError("bad")):
             cfg = hos.get_spill_config()
         self.assertEqual(cfg["max_chars"], hos.DEFAULT_MAX_CHARS)
         self.assertTrue(cfg["enabled"])
@@ -20,7 +20,7 @@ class GetSpillConfigTests(unittest.TestCase):
 
 class SpillIfOversizedTests(unittest.TestCase):
     def setUp(self):
-        self.tmpdir = tempfile.mkdtemp(prefix="hermes-spill-test-")
+        self.tmpdir = tempfile.mkdtemp(prefix="dazai-spill-test-")
 
     def tearDown(self):
         import shutil

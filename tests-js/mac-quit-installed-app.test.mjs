@@ -11,7 +11,7 @@ const helperPath = path.resolve(
 )
 const { quitInstalledApp } = createRequire(import.meta.url)(helperPath)
 
-const INSTALLED_BIN = '/var/folders/e2e/home/.hermes/hermes-agent/apps/desktop/release/mac-arm64/Hermes.app/Contents/MacOS/Hermes'
+const INSTALLED_BIN = '/var/folders/e2e/home/.dazai/dazai-agent/apps/desktop/release/mac-arm64/Dazai.app/Contents/MacOS/Dazai'
 const RESOLVED_BIN = `/private${INSTALLED_BIN}`
 
 function makeObjCNil() {
@@ -164,8 +164,8 @@ test('skips processes with ObjC nil, undefined, unresolvable, or throwing execut
   const throwingResolved = makeFakeApp({
     executableURL: makeNSURL('/usr/libexec/transient', new Error('ENOENT')),
   })
-  const unrelatedHermes = makeFakeApp({
-    executableURL: makeNSURL('/Applications/Hermes.app/Contents/MacOS/Hermes'),
+  const unrelatedDazai = makeFakeApp({
+    executableURL: makeNSURL('/Applications/Dazai.app/Contents/MacOS/Dazai'),
   })
   const matchingSymlinked = makeFakeApp({
     executableURL: makeNSURL(RESOLVED_BIN, RESOLVED_BIN),
@@ -180,7 +180,7 @@ test('skips processes with ObjC nil, undefined, unresolvable, or throwing execut
       undefinedResolved,
       throwingExec,
       throwingResolved,
-      unrelatedHermes,
+      unrelatedDazai,
       matchingSymlinked,
     ],
   })
@@ -197,7 +197,7 @@ test('skips processes with ObjC nil, undefined, unresolvable, or throwing execut
     undefinedResolved,
     throwingExec,
     throwingResolved,
-    unrelatedHermes,
+    unrelatedDazai,
   ]) {
     expect(skipped.terminateCalls).toBe(0)
   }

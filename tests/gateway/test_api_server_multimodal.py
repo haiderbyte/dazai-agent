@@ -100,7 +100,7 @@ class TestChatCompletionsMultimodalHTTP:
                 resp = await cli.post(
                     "/v1/chat/completions",
                     json={
-                        "model": "hermes-agent",
+                        "model": "dazai-agent",
                         "messages": [{"role": "user", "content": image_payload}],
                     },
                 )
@@ -126,7 +126,7 @@ class TestResponsesMultimodalHTTP:
                 resp = await cli.post(
                     "/v1/responses",
                     json={
-                        "model": "hermes-agent",
+                        "model": "dazai-agent",
                         "input": [
                             {
                                 "role": "user",

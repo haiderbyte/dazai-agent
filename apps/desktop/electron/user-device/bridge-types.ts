@@ -1,4 +1,4 @@
-// window.hermesDesktop.userDevice: the preload surface over hermes:user-device:*.
+// window.dazaiDesktop.userDevice: the preload surface over dazai:user-device:*.
 import type {
   DeviceAuthorizeRequestParams,
   DeviceCancelRequestParams,

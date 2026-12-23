@@ -10,14 +10,14 @@ from gateway.turn_executor import _UnboundedThreadExecutor
 # One registry for lazy construction, initialization and shutdown. Fresh probes
 # and budget reads keep default capacity but neither shares the background queue.
 GATEWAY_POOLS = {
-    "_executor": partial(_UnboundedThreadExecutor, thread_name_prefix="hermes-gateway"),
-    "_housekeeping_executor": partial(ThreadPoolExecutor, 4, thread_name_prefix="hermes-gateway-hk"),
-    "_turn_setup_executor": partial(ThreadPoolExecutor, 8, thread_name_prefix="hermes-gateway-setup"),
+    "_executor": partial(_UnboundedThreadExecutor, thread_name_prefix="dazai-gateway"),
+    "_housekeeping_executor": partial(ThreadPoolExecutor, 4, thread_name_prefix="dazai-gateway-hk"),
+    "_turn_setup_executor": partial(ThreadPoolExecutor, 8, thread_name_prefix="dazai-gateway-setup"),
     # Resolving toolsets for display can wait on an auth refresh. Keep store slots free.
-    "_display_executor": partial(ThreadPoolExecutor, thread_name_prefix="hermes-gateway-display"),
-    "_compression_probe_executor": partial(ThreadPoolExecutor, thread_name_prefix="hermes-gateway-compress-fresh"),
-    "_compression_decision_executor": partial(ThreadPoolExecutor, 2, thread_name_prefix="hermes-gateway-compress-decision"),
-    "_hold_budget_executor": partial(ThreadPoolExecutor, thread_name_prefix="hermes-gateway-hold-budget"),
+    "_display_executor": partial(ThreadPoolExecutor, thread_name_prefix="dazai-gateway-display"),
+    "_compression_probe_executor": partial(ThreadPoolExecutor, thread_name_prefix="dazai-gateway-compress-fresh"),
+    "_compression_decision_executor": partial(ThreadPoolExecutor, 2, thread_name_prefix="dazai-gateway-compress-decision"),
+    "_hold_budget_executor": partial(ThreadPoolExecutor, thread_name_prefix="dazai-gateway-hold-budget"),
 }
 
 # Keep lock reads separate: a cancelled decision may still occupy

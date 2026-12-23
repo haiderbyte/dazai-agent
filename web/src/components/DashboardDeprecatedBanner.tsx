@@ -4,8 +4,8 @@ import { useI18n } from "@/i18n";
 import { en } from "@/i18n/en";
 
 /**
- * `hermes dashboard` is deprecated: one notice above every page, dismissed for the browser session.
- * Print-only, like the CLI's startup line (`hermes_cli/subcommands/dashboard.py::DASHBOARD_DEPRECATION`,
+ * `dazai dashboard` is deprecated: one notice above every page, dismissed for the browser session.
+ * Print-only, like the CLI's startup line (`dazai_cli/subcommands/dashboard.py::DASHBOARD_DEPRECATION`,
  * which carries the same wording).
  */
 const STORAGE_KEY = "dashboardDeprecatedBannerDismissed";

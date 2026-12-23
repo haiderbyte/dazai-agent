@@ -59,9 +59,9 @@ class ApiServerMemorySessions:
     def _owner_home() -> tuple[str, Optional[Path]]:
         """(registry key, profile home to re-enter on eviction) for the CURRENT scope. Callers run
         inside ``_profile_scope`` (or a single-profile gateway), so the ambient home is the owner's."""
-        from hermes_constants import get_hermes_home, hermes_home_key
-        home = Path(get_hermes_home())
-        return hermes_home_key(home), home
+        from dazai_constants import get_dazai_home, dazai_home_key
+        home = Path(get_dazai_home())
+        return dazai_home_key(home), home
 
     # -- check-out / check-in ----------------------------------------------------------------
 

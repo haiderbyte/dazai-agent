@@ -1,0 +1,16 @@
+name: dazai-ledgerline
+repo: https://github.com/Adolanium/dazai-ledgerline
+sha: 1a6665882afbac03f7870dd2a6f919ba39d5a20c
+version: "0.1.11"
+image: https://raw.githubusercontent.com/Adolanium/dazai-ledgerline/1a6665882afbac03f7870dd2a6f919ba39d5a20c/assets/catalog-banner.png
+description: "Inspect session costs and usage in Dazai Desktop. Disclosure — reads session lists, session detail, search, usage analytics and cron targets from the gateway's core REST API through the raw window.dazaiDesktop.api bridge (the plugin SDK has no route to those endpoints), and runs dazai --version, dazai insights and dazai send --list through the gateway's cli.exec. Only when you start them: explain and audit send the selected session's digest (tool arguments only if you tick that box) to your configured model, as a new Dazai session or a background prompt on the focused one; alerts and test messages are sent with dazai send to a messaging target you pick; scheduled reports create a Dazai cron job (one agent turn per run on the default model, delivered to the target you pick) and are paused, resumed or removed through cron.manage. Budgets, dismissed tips, scans and saved answers are kept in Dazai plugin storage on the desktop. Nothing is sent elsewhere and it exposes no tools to the model."
+maintainer: Adolanium
+tier: community
+category: desktop
+docs_url: https://github.com/Adolanium/dazai-ledgerline#readme
+capabilities:
+  provides_tools: []
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
+subdir: catalog

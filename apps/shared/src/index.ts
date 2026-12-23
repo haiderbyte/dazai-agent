@@ -79,7 +79,7 @@ export {
   type LivenessForceCloseReason,
   probeGatewayLiveness
 } from './gateway-liveness-policy'
-export { HERMES_CLOUD_MANAGED, isHermesCloudUrl } from './hermes-cloud'
+export { DAZAI_CLOUD_MANAGED, isDazaiCloudUrl } from './dazai-cloud'
 export {
   applyDocumentLocale,
   type EndonymLocale,
@@ -174,7 +174,7 @@ export {
 export { isDefinitiveSessionMutationRejection, randomUuid } from './session-http-mutations'
 export { skillInvocationText } from './skill-scaffold'
 export {
-  type HermesSkin,
+  type DazaiSkin,
   SKIN_BRANDING_TOKENS,
   SKIN_COLOR_TOKENS,
   type SkinBranding,
@@ -250,12 +250,12 @@ export {
 export * from './user-device'
 export {
   BROWSER_NATIVE_DIAL,
-  buildHermesWebSocketUrl,
+  buildDazaiWebSocketUrl,
   type GatewayAuthMode,
   GatewayReauthRequiredError,
   type GatewayWsConnection,
   type GatewayWsUrlResult,
-  type HermesWebSocketUrlOptions,
+  type DazaiWebSocketUrlOptions,
   isGatewayReauthRequired,
   normalizeBasePath,
   resolveGatewayWsUrl,

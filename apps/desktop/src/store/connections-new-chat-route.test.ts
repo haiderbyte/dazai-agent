@@ -1,20 +1,20 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import type { DesktopConnectionsRegistry, HermesConnection } from '@/global'
-import type * as Hermes from '@/hermes'
+import type { DesktopConnectionsRegistry, DazaiConnection } from '@/global'
+import type * as Dazai from '@/dazai'
 
 import { deferred } from '../test/deferred'
 
 vi.mock('@/app/contrib/hooks/use-background-sync', () => ({ resetLiveRuntimeTracking: vi.fn() }))
-vi.mock('@/hermes', async importOriginal => {
-  const actual = await importOriginal<typeof Hermes>()
+vi.mock('@/dazai', async importOriginal => {
+  const actual = await importOriginal<typeof Dazai>()
 
   return {
     ...actual,
     getProfiles: vi.fn(async () => ({ profiles: [{ name: 'default' }] })),
-    hermesApi: vi.fn(async () => ({ current: 'default', profiles: [{ name: 'default' }] })),
-    HermesGateway: class {
+    dazaiApi: vi.fn(async () => ({ current: 'default', profiles: [{ name: 'default' }] })),
+    DazaiGateway: class {
       connectionState = 'closed'
       wsUrl = ''
       connect = async (url: string) => {
@@ -59,7 +59,7 @@ const registry: DesktopConnectionsRegistry = {
   ]
 }
 
-function descriptor(connectionId: string, profile = 'default'): HermesConnection {
+function descriptor(connectionId: string, profile = 'default'): DazaiConnection {
   return {
     connectionId,
     profile,
@@ -84,7 +84,7 @@ beforeEach(async () => {
   _resetConnectionsForTests()
   getConnectionFor.mockReset()
   getConnectionFor.mockImplementation(async ({ connectionId, profile }) => descriptor(connectionId, profile))
-  Object.defineProperty(window, 'hermesDesktop', {
+  Object.defineProperty(window, 'dazaiDesktop', {
     configurable: true,
     value: {
       getConnectionFor,
@@ -144,13 +144,13 @@ it('preserves the explicit draft when the target dial fails', async () => {
 
 it('does not overwrite a newer draft when remembering a committed switch settles late', async () => {
   const remembered = deferred<{ ok: boolean; registry: DesktopConnectionsRegistry }>()
-  Object.assign(window.hermesDesktop!, {
+  Object.assign(window.dazaiDesktop!, {
     connections: {
       setLastUsed: vi.fn().mockReturnValueOnce(remembered.promise).mockResolvedValue({ ok: true, registry })
     }
   })
   const first = selectConnection('local')
-  await vi.waitFor(() => expect(window.hermesDesktop!.connections!.setLastUsed).toHaveBeenCalled())
+  await vi.waitFor(() => expect(window.dazaiDesktop!.connections!.setLastUsed).toHaveBeenCalled())
   await selectConnection('homelab')
   const route = { connectionId: 'homelab', profile: 'default' }
   $newChatRoute.set(route)
@@ -171,15 +171,15 @@ it('keeps a newer agent draft started while an ordinary switch is still bookkeep
 
   setConnectionsRegistry(withOther)
   const remembered = deferred<{ ok: boolean; registry: DesktopConnectionsRegistry }>()
-  Object.assign(window.hermesDesktop!, {
+  Object.assign(window.dazaiDesktop!, {
     connections: {
       setLastUsed: vi.fn().mockReturnValueOnce(remembered.promise).mockResolvedValue({ ok: true, registry: withOther })
     }
   })
   const first = selectConnection('local')
-  await vi.waitFor(() => expect(window.hermesDesktop!.connections!.setLastUsed).toHaveBeenCalled())
+  await vi.waitFor(() => expect(window.dazaiDesktop!.connections!.setLastUsed).toHaveBeenCalled())
   // The newer draft's source is still dialing, so local stays in the foreground.
-  const dial = deferred<HermesConnection>()
+  const dial = deferred<DazaiConnection>()
   getConnectionFor.mockImplementation(async ({ connectionId, profile }) =>
     connectionId === 'other' ? dial.promise : descriptor(connectionId, profile)
   )
@@ -197,7 +197,7 @@ it('keeps a newer agent draft started while an ordinary switch is still bookkeep
 })
 
 it('does not let a superseded dial clear a newer explicit draft', async () => {
-  const dial = deferred<HermesConnection>()
+  const dial = deferred<DazaiConnection>()
   getConnectionFor.mockImplementationOnce(() => dial.promise)
   const first = selectConnection('local')
   await vi.waitFor(() => expect(getConnectionFor).toHaveBeenCalled())

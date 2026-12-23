@@ -1,4 +1,4 @@
-import type { SessionMessage } from '@/types/hermes'
+import type { SessionMessage } from '@/types/dazai'
 
 import type { ChatMessage } from './types'
 

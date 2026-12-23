@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 
 import { $apiRequestScope } from '@/api/client'
-import type { CronJob } from '@/hermes'
+import type { CronJob } from '@/dazai'
 import { agentSidebarKey } from '@/store/agent-sidebar-preferences'
 import {
   $cronJobs,

@@ -3,7 +3,7 @@
 The public Worker (https://dazai-chat.dzarix34.workers.dev) speaks a small JSON
 contract: ``POST <worker>/chat`` with ``{"messages", "model", "tools",
 "temperature"}`` and returns ``{"response": ...}`` or ``{"choices": [...]}``.
-Hermes' provider transport speaks OpenAI ``/v1/chat/completions`` (streaming
+Dazai' provider transport speaks OpenAI ``/v1/chat/completions`` (streaming
 included). This module runs a tiny loopback HTTP server that translates between
 the two, so the ``dazai`` provider plug-in can use the standard OpenAI client
 with no API key and no extra process to start by hand.

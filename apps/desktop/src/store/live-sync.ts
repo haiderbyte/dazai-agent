@@ -2,7 +2,7 @@ import type {
   ProfileSessionsChangePayload,
   ProjectsChangedPayload,
   SessionsChangedPayload
-} from '@hermes/shared'
+} from '@dazai/shared'
 import { atom } from 'nanostores'
 
 import {

@@ -8,9 +8,9 @@ import pytest
 @pytest.mark.parametrize("enabled,disabled,allowed", [
     ([], [], False),
     (["safe"], [], False),
-    (["hermes-webhook"], [], False),
+    (["dazai-webhook"], [], False),
     (["connections"], [], True),
-    (["hermes-cli"], ["connections"], False),
+    (["dazai-cli"], ["connections"], False),
     (["safe"], ["connections"], False),
     (None, ["connections"], False),
     (None, [], True),

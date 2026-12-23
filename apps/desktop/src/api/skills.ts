@@ -1,12 +1,12 @@
-import type { OfficialSkillInfo, SkillInfo, StarmapGraph } from '@/types/hermes'
-import type { ActionResponse } from '@/types/hermes'
+import type { OfficialSkillInfo, SkillInfo, StarmapGraph } from '@/types/dazai'
+import type { ActionResponse } from '@/types/dazai'
 import type { CatalogSource } from '@/types/skill-catalog'
 import type { SkillHubPreview, SkillHubScanResult, SkillHubSearchResponse, SkillHubSourcesResponse } from '@/types/skill-hub'
 
-import { capabilityScoped, hermesApi, type ProfileScope, profileScoped } from './client'
+import { capabilityScoped, dazaiApi, type ProfileScope, profileScoped } from './client'
 
 export function getSkills(profile?: ProfileScope): Promise<SkillInfo[]> {
-  return window.hermesDesktop.api<SkillInfo[]>({
+  return window.dazaiDesktop.api<SkillInfo[]>({
     ...capabilityScoped(profile),
     path: '/api/skills'
   })
@@ -18,7 +18,7 @@ export function getSkillContent(
   name: string,
   profile?: ProfileScope
 ): Promise<{ content: string; name: string; path: string }> {
-  return window.hermesDesktop.api<{ content: string; name: string; path: string }>({
+  return window.dazaiDesktop.api<{ content: string; name: string; path: string }>({
     ...capabilityScoped(profile),
     path: `/api/skills/content?name=${encodeURIComponent(name)}`
   })
@@ -29,7 +29,7 @@ export function setSkillEnabled(
   enabled: boolean,
   profile?: ProfileScope
 ): Promise<{ ok: boolean; name: string; enabled: boolean }> {
-  return window.hermesDesktop.api<{ ok: boolean; name: string; enabled: boolean }>({
+  return window.dazaiDesktop.api<{ ok: boolean; name: string; enabled: boolean }>({
     ...capabilityScoped(profile),
     path: '/api/skills/toggle',
     method: 'PUT',
@@ -37,13 +37,13 @@ export function setSkillEnabled(
   })
 }
 
-/** Lock/unlock a skill against AGENT edits (`hermes curator lock`); the user's own edits stay allowed. */
+/** Lock/unlock a skill against AGENT edits (`dazai curator lock`); the user's own edits stay allowed. */
 export function setSkillLocked(
   name: string,
   locked: boolean,
   profile?: ProfileScope
 ): Promise<{ ok: boolean; name: string; locked: boolean }> {
-  return window.hermesDesktop.api<{ ok: boolean; name: string; locked: boolean }>({
+  return window.dazaiDesktop.api<{ ok: boolean; name: string; locked: boolean }>({
     ...capabilityScoped(profile),
     path: '/api/skills/lock',
     method: 'PUT',
@@ -52,7 +52,7 @@ export function setSkillLocked(
 }
 
 export function getStarmapGraph(): Promise<StarmapGraph> {
-  return hermesApi<StarmapGraph>({
+  return dazaiApi<StarmapGraph>({
     ...profileScoped(),
     // Backend REST contract — stays /api/learning even though the UI feature is
     // now "star map". Renaming this would break against an un-upgraded backend.
@@ -68,14 +68,14 @@ export interface LearningNodeDetail {
 }
 
 export function getLearningNode(id: string, profile?: ProfileScope): Promise<LearningNodeDetail> {
-  return window.hermesDesktop.api<LearningNodeDetail>({
+  return window.dazaiDesktop.api<LearningNodeDetail>({
     ...capabilityScoped(profile),
     path: `/api/learning/node?id=${encodeURIComponent(id)}`
   })
 }
 
 export function deleteLearningNode(id: string, profile?: ProfileScope): Promise<{ message: string; ok: boolean }> {
-  return window.hermesDesktop.api<{ message: string; ok: boolean }>({
+  return window.dazaiDesktop.api<{ message: string; ok: boolean }>({
     ...capabilityScoped(profile),
     path: '/api/learning/node',
     method: 'DELETE',
@@ -88,7 +88,7 @@ export function editLearningNode(
   content: string,
   profile?: ProfileScope
 ): Promise<{ message: string; ok: boolean }> {
-  return window.hermesDesktop.api<{ message: string; ok: boolean }>({
+  return window.dazaiDesktop.api<{ message: string; ok: boolean }>({
     ...capabilityScoped(profile),
     path: '/api/learning/node',
     method: 'PUT',
@@ -97,7 +97,7 @@ export function editLearningNode(
 }
 
 // ---------------------------------------------------------------------------
-// Skills hub — search / preview / scan / install (parity with `hermes skills`
+// Skills hub — search / preview / scan / install (parity with `dazai skills`
 // and the dashboard's Browse-hub tab). Installs spawn background actions whose
 // logs are tailed via getActionStatus().
 // ---------------------------------------------------------------------------
@@ -108,7 +108,7 @@ const HUB_REQUEST_TIMEOUT_MS = 45_000
  *  with per-profile installed flags. Feeds the Capabilities Skills list's
  *  "available to install" rows. */
 export function getOfficialSkills(profile?: ProfileScope): Promise<{ skills: OfficialSkillInfo[]; provider_sources?: CatalogSource[] }> {
-  return window.hermesDesktop.api<{ skills: OfficialSkillInfo[]; provider_sources?: CatalogSource[] }>({
+  return window.dazaiDesktop.api<{ skills: OfficialSkillInfo[]; provider_sources?: CatalogSource[] }>({
     ...capabilityScoped(profile),
     path: '/api/skills/hub/official'
   })
@@ -132,9 +132,9 @@ export interface SkillHubUpdatesResponse {
   provider_errors?: { source: string; code: string; message: string }[]
 }
 
-/** Hub skills with a newer upstream version (`hermes skills check`), plus provider check rows. Slow: fetches every source. */
+/** Hub skills with a newer upstream version (`dazai skills check`), plus provider check rows. Slow: fetches every source. */
 export function getSkillHubUpdates(profile?: ProfileScope): Promise<SkillHubUpdatesResponse> {
-  return window.hermesDesktop.api<SkillHubUpdatesResponse>({
+  return window.dazaiDesktop.api<SkillHubUpdatesResponse>({
     ...capabilityScoped(profile),
     path: '/api/skills/hub/updates',
     timeoutMs: 120_000
@@ -142,7 +142,7 @@ export function getSkillHubUpdates(profile?: ProfileScope): Promise<SkillHubUpda
 }
 
 export function getSkillHubSources(profile?: null | string): Promise<SkillHubSourcesResponse> {
-  return hermesApi<SkillHubSourcesResponse>({
+  return dazaiApi<SkillHubSourcesResponse>({
     ...profileScoped(profile),
     path: '/api/skills/hub/sources',
     timeoutMs: HUB_REQUEST_TIMEOUT_MS
@@ -157,7 +157,7 @@ export function searchSkillsHub(
 ): Promise<SkillHubSearchResponse> {
   const params = new URLSearchParams({ q: query, source, limit: String(limit) })
 
-  return hermesApi<SkillHubSearchResponse>({
+  return dazaiApi<SkillHubSearchResponse>({
     ...profileScoped(profile),
     path: `/api/skills/hub/search?${params.toString()}`,
     timeoutMs: HUB_REQUEST_TIMEOUT_MS
@@ -165,7 +165,7 @@ export function searchSkillsHub(
 }
 
 export function previewSkillHub(identifier: string, profile?: ProfileScope): Promise<SkillHubPreview> {
-  return window.hermesDesktop.api<SkillHubPreview>({
+  return window.dazaiDesktop.api<SkillHubPreview>({
     ...capabilityScoped(profile),
     path: `/api/skills/hub/preview?identifier=${encodeURIComponent(identifier)}`,
     timeoutMs: HUB_REQUEST_TIMEOUT_MS
@@ -173,7 +173,7 @@ export function previewSkillHub(identifier: string, profile?: ProfileScope): Pro
 }
 
 export function scanSkillHub(identifier: string, profile?: null | string): Promise<SkillHubScanResult> {
-  return hermesApi<SkillHubScanResult>({
+  return dazaiApi<SkillHubScanResult>({
     ...profileScoped(profile),
     path: `/api/skills/hub/scan?identifier=${encodeURIComponent(identifier)}`,
     timeoutMs: HUB_REQUEST_TIMEOUT_MS
@@ -181,7 +181,7 @@ export function scanSkillHub(identifier: string, profile?: null | string): Promi
 }
 
 export function installSkillFromHub(identifier: string, profile?: ProfileScope): Promise<ActionResponse> {
-  return window.hermesDesktop.api<ActionResponse>({
+  return window.dazaiDesktop.api<ActionResponse>({
     ...capabilityScoped(profile),
     path: '/api/skills/hub/install',
     method: 'POST',
@@ -190,7 +190,7 @@ export function installSkillFromHub(identifier: string, profile?: ProfileScope):
 }
 
 export function uninstallSkillFromHub(name: string, profile?: ProfileScope): Promise<ActionResponse> {
-  return window.hermesDesktop.api<ActionResponse>({
+  return window.dazaiDesktop.api<ActionResponse>({
     ...capabilityScoped(profile),
     path: '/api/skills/hub/uninstall',
     method: 'POST',
@@ -199,7 +199,7 @@ export function uninstallSkillFromHub(name: string, profile?: ProfileScope): Pro
 }
 
 export function updateSkillsFromHub(profile?: ProfileScope): Promise<ActionResponse> {
-  return window.hermesDesktop.api<ActionResponse>({
+  return window.dazaiDesktop.api<ActionResponse>({
     ...capabilityScoped(profile),
     path: '/api/skills/hub/update',
     method: 'POST',

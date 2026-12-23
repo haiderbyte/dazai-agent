@@ -9,7 +9,7 @@ import { setApiRequestConnection, setApiRequestLocalMode } from './client'
 import { createProfile, deleteProfile, PROFILE_CREATE_TIMEOUT_MS, renameProfile } from './profiles'
 
 vi.mock('@/store/user-device', () => ({ forgetUserDeviceAgent: vi.fn() }))
-vi.mock('@/lib/hermes-cloud-agents', () => ({ connectCloudAgent: async () => 'saved', transferRequest: vi.fn() }))
+vi.mock('@/lib/dazai-cloud-agents', () => ({ connectCloudAgent: async () => 'saved', transferRequest: vi.fn() }))
 vi.mock('@/lib/agent-transfer-profiles', async importOriginal => ({
   ...(await importOriginal<typeof AgentTransferProfiles>()),
   transferAgents: vi.fn(),
@@ -20,11 +20,11 @@ vi.mock('@/lib/agent-transfer-profiles', async importOriginal => ({
 const CHOICES = [{ agent: { displayName: '', name: 'work' }, name: 'work' }]
 
 describe('profile transfer ownership', () => {
-  const original = window.hermesDesktop
+  const original = window.dazaiDesktop
   const source = { connectionId: 'one', profile: 'work' }
   const connections = { list: async () => ({ connections: [{ id: 'one', kind: 'remote', url: 'https://source.example' }] }) }
   beforeEach(() => {
-    window.hermesDesktop = { connections } as unknown as Window['hermesDesktop']
+    window.dazaiDesktop = { connections } as unknown as Window['dazaiDesktop']
   })
   const agent = {
     dashboardGatewayState: 'active',
@@ -35,14 +35,14 @@ describe('profile transfer ownership', () => {
   }
   const result = { actionId: '/one.zip', created: ['work'], failed: [], messagingOff: {}, routinesPaused: {}, signIns: {} }
   afterEach(() => {
-    window.hermesDesktop = original
+    window.dazaiDesktop = original
     setApiRequestConnection(null)
     setApiRequestLocalMode(false)
     $agentTransfers.set({})
   })
 
   it.each(['rename', 'delete', 'unqualified remote'])('matches explicit local ownership on %s', async action => {
-    window.hermesDesktop = { connections, api: async () => ({ ok: true, name: 'renamed' }) } as unknown as Window['hermesDesktop']
+    window.dazaiDesktop = { connections, api: async () => ({ ok: true, name: 'renamed' }) } as unknown as Window['dazaiDesktop']
     const local = { connectionId: 'local', profile: 'work' }
     const ambient = { connectionId: null, profile: 'work' }
     setApiRequestLocalMode(action !== 'unqualified remote')
@@ -67,7 +67,7 @@ describe('profile transfer ownership', () => {
   })
 
   it.each(['rename', 'delete'])('keeps the target reserved during Undo across %s', async action => {
-    window.hermesDesktop = { connections, api: async () => ({ ok: true, name: 'renamed' }) } as unknown as Window['hermesDesktop']
+    window.dazaiDesktop = { connections, api: async () => ({ ok: true, name: 'renamed' }) } as unknown as Window['dazaiDesktop']
     vi.mocked(transferAgent).mockResolvedValueOnce(result)
     startTransfer(source, agent, CHOICES)
     await vi.waitFor(() => expect($agentTransfers.get()[transferKey(source)].status.kind).toBe('done'))
@@ -98,7 +98,7 @@ describe('profile transfer ownership', () => {
         action === 'pending rename' ? 'working' : 'done'
       )
     )
-    window.hermesDesktop = { connections, api: async () => ({ ok: true, name: 'renamed' }) } as unknown as Window['hermesDesktop']
+    window.dazaiDesktop = { connections, api: async () => ({ ok: true, name: 'renamed' }) } as unknown as Window['dazaiDesktop']
     setApiRequestConnection(action === 'other connection' ? 'two' : 'one')
     const change = action === 'delete' ? deleteProfile('work') : renameProfile('work', 'renamed')
     setApiRequestConnection('two')
@@ -124,15 +124,15 @@ describe('profile transfer ownership', () => {
 })
 
 describe('createProfile request timeout', () => {
-  const originalDesktop = window.hermesDesktop
+  const originalDesktop = window.dazaiDesktop
 
   afterEach(() => {
-    window.hermesDesktop = originalDesktop
+    window.dazaiDesktop = originalDesktop
   })
 
   it('passes a timeout exceeding default-plugins preflight (120s) + skill seeding (60s)', async () => {
     const api = vi.fn(async () => ({ name: 'work', ok: true, path: '/tmp/work' }))
-    window.hermesDesktop = { api } as unknown as Window['hermesDesktop']
+    window.dazaiDesktop = { api } as unknown as Window['dazaiDesktop']
 
     await createProfile({ name: 'work' })
 

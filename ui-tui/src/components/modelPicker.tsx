@@ -1,5 +1,5 @@
-import { Box, Text, useInput, useStdout } from '@hermes/ink'
-import type { ModelOptionProvider, ModelOptionsResult } from '@hermes/shared/gateway-events'
+import { Box, Text, useInput, useStdout } from '@dazai/ink'
+import type { ModelOptionProvider, ModelOptionsResult } from '@dazai/shared/gateway-events'
 import {
   formatUsageMultiplier,
   planBlocks,
@@ -7,9 +7,9 @@ import {
   sectionAt,
   usageBasis,
   usageChip
-} from '@hermes/shared/plan-usage'
-import { REASONING_EFFORTS } from '@hermes/shared/reasoning-effort'
-import { TUI_SESSION_MODEL_FLAG } from '@hermes/shared/slash-input'
+} from '@dazai/shared/plan-usage'
+import { REASONING_EFFORTS } from '@dazai/shared/reasoning-effort'
+import { TUI_SESSION_MODEL_FLAG } from '@dazai/shared/slash-input'
 import { useEffect, useMemo, useState } from 'react'
 
 import type { GatewayClient } from '../gatewayClient.js'
@@ -368,7 +368,7 @@ export function ModelPicker({
                         authenticated: false,
                         models: [],
                         total_models: 0,
-                        warning: p.key_env ? M.pasteKeyToActivate(p.key_env) : M.runHermesModelToConfigure
+                        warning: p.key_env ? M.pasteKeyToActivate(p.key_env) : M.runDazaiModelToConfigure
                       }
                     : p
                 )
@@ -492,7 +492,7 @@ export function ModelPicker({
             setFilter('')
           }
 
-          // Other auth types: no-op (warning shown tells them to run hermes model)
+          // Other auth types: no-op (warning shown tells them to run dazai model)
           return
         }
 
@@ -548,7 +548,7 @@ export function ModelPicker({
     }
 
     // Persist-global toggle moved to Ctrl+G so 'g' can be typed into the
-    // filter. With Ctrl held, @hermes/ink reports `ch` as the key name ('g'),
+    // filter. With Ctrl held, @dazai/ink reports `ch` as the key name ('g'),
     // not the raw control byte (see input-event.ts: input = ctrl ? name : seq).
     if (allowPersistGlobal && key.ctrl && ch === 'g') {
       setPersistGlobal(v => !v)

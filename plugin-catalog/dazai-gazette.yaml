@@ -1,0 +1,21 @@
+# Catalog entry for NousResearch/dazai-agent/plugin-catalog/
+# Pin: the v0.7.2 release commit of the public plugin repo
+# (https://github.com/Blackleets/dazai-gazette).
+name: dazai-gazette
+repo: https://github.com/Blackleets/dazai-gazette
+sha: e52186dbc2c4d26a15b4d1214a5217d5aa653c90
+description: "The Dazai Gazette — a daily newspaper for the Nous Research / Dazai ecosystem. Fetches RSS/Atom/JSON feeds with a stdlib-only engine, prints only stories with a verified publication date, and renders a mobile-first newsprint edition (HTML + Markdown + JSON) readable in the dashboard, Dazai Desktop, or delivered to a phone via the gateway."
+maintainer: Blackleets
+tier: community
+category: tools
+version: "0.7.2"
+requires_dazai: ">=0.21.5"
+platforms: [linux, macos, windows]
+docs_url: https://github.com/Blackleets/dazai-gazette
+capabilities:
+  tools:
+    - gazette_generate
+    - gazette_latest
+  hooks: []
+  middleware: []
+  env: []

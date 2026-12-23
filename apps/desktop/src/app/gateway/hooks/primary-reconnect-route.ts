@@ -1,4 +1,4 @@
-import type { HermesConnection } from '@/global'
+import type { DazaiConnection } from '@/global'
 import { withTimeout } from '@/lib/with-timeout'
 
 function wsUrlOrigin(url: string): null | string {
@@ -10,10 +10,10 @@ function wsUrlOrigin(url: string): null | string {
 }
 
 export function fetchPrimaryRouteConnection(
-  desktop: NonNullable<Window['hermesDesktop']>,
-  primaryConnection: HermesConnection | null,
+  desktop: NonNullable<Window['dazaiDesktop']>,
+  primaryConnection: DazaiConnection | null,
   wakeOpts?: { wake?: boolean }
-): Promise<HermesConnection> {
+): Promise<DazaiConnection> {
   if (primaryConnection?.registryScoped && primaryConnection.connectionId) {
     return (
       desktop.getConnectionFor?.({
@@ -34,12 +34,12 @@ export function fetchPrimaryRouteConnection(
  */
 export async function syncMovedPrimaryConnection(params: {
   budget: () => number
-  conn: HermesConnection
-  fetchPrimaryConnection: () => Promise<HermesConnection>
+  conn: DazaiConnection
+  fetchPrimaryConnection: () => Promise<DazaiConnection>
   isCurrent: () => boolean
-  onRefreshed: (conn: HermesConnection) => void
+  onRefreshed: (conn: DazaiConnection) => void
   wsUrl: string
-}): Promise<HermesConnection> {
+}): Promise<DazaiConnection> {
   const { budget, conn, fetchPrimaryConnection, isCurrent, onRefreshed, wsUrl } = params
   const mintedOrigin = wsUrlOrigin(wsUrl)
 

@@ -1,12 +1,12 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { ChangeEvent, RefObject } from 'react'
 
-import { saveHermesConfig } from '@/hermes'
+import { saveDazaiConfig } from '@/dazai'
 import { confirm } from '@/store/confirm'
 import { notify, notifyError } from '@/store/notifications'
-import type { HermesConfigRecord } from '@/types/hermes'
+import type { DazaiConfigRecord } from '@/types/dazai'
 
-import { hermesConfigCacheWriter, hermesConfigKey } from '../hooks/use-config-record'
+import { dazaiConfigCacheWriter, dazaiConfigKey } from '../hooks/use-config-record'
 
 import { type ConfigSettingsDraft, importedOwnedWrites, withOwnedFrom, withWritten } from './config-draft'
 import { clearsEnabledToolsets, setNested } from './helpers'
@@ -14,11 +14,11 @@ import { STT_TOOLSET_QUERY_PREFIX } from './stt-provider-field'
 
 interface OwnedConfigWritesDeps {
   draft: RefObject<ConfigSettingsDraft | null>
-  config: HermesConfigRecord | null
+  config: DazaiConfigRecord | null
   queryClient: QueryClient
-  setConfig: (config: HermesConfigRecord) => void
+  setConfig: (config: DazaiConfigRecord) => void
   /** The page's ordinary edit (owned keys in *proposed* are ignored there). */
-  applyConfig: (proposed: HermesConfigRecord) => void
+  applyConfig: (proposed: DazaiConfigRecord) => void
   failedMessage: string
   wipeConfirmTitle: string
 }
@@ -82,8 +82,8 @@ export function ownedConfigWrites({
         const written = result.written ?? expected
         pending.baseline = withWritten(pending.baseline, written)
         pending.config = withWritten(pending.config, written)
-        await queryClient.cancelQueries({ queryKey: hermesConfigKey(pending.writeScope), exact: true })
-        hermesConfigCacheWriter(pending.writeScope)(pending.baseline)
+        await queryClient.cancelQueries({ queryKey: dazaiConfigKey(pending.writeScope), exact: true })
+        dazaiConfigCacheWriter(pending.writeScope)(pending.baseline)
         setConfig(pending.config)
 
         if (Object.keys(written).some(key => key.startsWith('stt.'))) {
@@ -107,13 +107,13 @@ export function ownedConfigWrites({
 
     const patch = entries.reduce(
       (next, [key, value]) => (value === null ? next : setNested(next, key, value)),
-      {} as HermesConfigRecord
+      {} as DazaiConfigRecord
     )
 
     const unset = entries.filter(([, value]) => value === null).map(([key]) => key.split('.'))
 
     return runBackendWrite(async () => {
-      const result = await saveHermesConfig(patch, draft.current?.writeScope, { unset })
+      const result = await saveDazaiConfig(patch, draft.current?.writeScope, { unset })
 
       if (!result.ok) {
         throw new Error(failedMessage)
@@ -126,7 +126,7 @@ export function ownedConfigWrites({
   // The only place an owned key is read from a whole config: each owned key the imported file
   // contains is its own write, queued after any in flight (absent keys stay untouched); the rest
   // is an ordinary edit. An import the user cancels (it would clear Enabled Toolsets) writes neither.
-  const importConfig = (imported: HermesConfigRecord) => {
+  const importConfig = (imported: DazaiConfigRecord) => {
     const apply = () => {
       const pending = draft.current
 
@@ -179,7 +179,7 @@ export function ownedConfigWrites({
   }
 
   /** After a plain save: what autodetect runs (and whether speech-to-text is off) follows stt.*. */
-  const afterPlainSave = (patch: HermesConfigRecord) => {
+  const afterPlainSave = (patch: DazaiConfigRecord) => {
     if ('stt' in patch) {
       void queryClient.invalidateQueries({ queryKey: STT_TOOLSET_QUERY_PREFIX })
     }

@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from agent.account_usage import AccountUsageSnapshot
     from agent.credential_pool.logins import ExternalLogins
     from agent.usage_pricing import CanonicalUsage, CostResult
-    from hermes_sdk.models import AccountUsage, CallUsage, RequestContext, UsageCost
+    from dazai_sdk.models import AccountUsage, CallUsage, RequestContext, UsageCost
 
 _Profile = TypeVar("_Profile", bound=ProviderProfile)
 
@@ -35,12 +35,12 @@ class Completions(Protocol):
 
 
 class AsyncCompletions(Completions, Protocol):
-    """Completions that serve both kinds of caller: Hermes calls ``create`` from synchronous code and awaits
+    """Completions that serve both kinds of caller: Dazai calls ``create`` from synchronous code and awaits
     ``acreate`` from asynchronous code, so neither has to inspect its caller. ``acreate(stream=True)``
     returns an async iterator of chunks.
 
     Only an ``async def acreate`` opts in; a synchronous one is refused when the client is built. A client
-    without ``acreate`` reaches Hermes unchanged. Under ``plugins.isolation: host`` a client factory is
+    without ``acreate`` reaches Dazai unchanged. Under ``plugins.isolation: host`` a client factory is
     refused, since a live client cannot cross the plugin host.
     """
 
@@ -68,7 +68,7 @@ class ProcessClient(Protocol):
 
 
 class ClientOptions(TypedDict, total=False):
-    """Keyword arguments Hermes can pass to a client factory."""
+    """Keyword arguments Dazai can pass to a client factory."""
 
     api_key: str | None
     base_url: str | None
@@ -88,7 +88,7 @@ class ClientFactory(Protocol):
     """Builds a `ProcessClient` for an `ExternalProcess`."""
 
     def __call__(self, **kwargs: Unpack[ClientOptions]) -> ProcessClient:
-        """Build a client. Hermes supplies only the options that apply."""
+        """Build a client. Dazai supplies only the options that apply."""
         ...
 
 
@@ -114,7 +114,7 @@ class AcpOptions:
 class ExternalProcess:
     """A CLI transport. Command and argument overrides are resolved by the host at launch.
 
-    The client factory receives `env`: the serving profile's environment with Hermes' secrets removed.
+    The client factory receives `env`: the serving profile's environment with Dazai' secrets removed.
     Names in `keep_env` carry that profile's own values. Each must
     be declared in `requires_env` or `optional_env`.
     """
@@ -145,7 +145,7 @@ class ExternalProcess:
 class ModelProvider:
     """A model provider. The optional hooks run in the plugin's process with plain data only.
 
-    `usage_cost(model, usage)` prices one call; None leaves the price to Hermes. `account_usage(options)`
+    `usage_cost(model, usage)` prices one call; None leaves the price to Dazai. `account_usage(options)`
     reads the account's limits for `/usage` with the route's `api_key` and `base_url`. `request_options(request)`
     returns fields to add to each request: the endpoint's JSON body for an `ApiEndpoint`, the client's
     `create()` keywords for an `ExternalProcess`. A provider with `request_options` sends reasoning itself.
@@ -196,7 +196,7 @@ class ModelProvider:
         return profile
 
     def _hooked(self, base: type[_Profile]) -> type[_Profile]:
-        """*base* overriding only the profile methods whose hook is declared: Hermes treats an
+        """*base* overriding only the profile methods whose hook is declared: Dazai treats an
         overridden method as the provider's own (a usage fetch, reasoning sent by the provider)."""
         namespace: dict[str, Any] = {}
         if (price := self.usage_cost) is not None:
@@ -226,7 +226,7 @@ class ModelProvider:
         return cast("type[_Profile]", type(base.__name__, (base,), namespace)) if namespace else base
 
     def logins(self) -> "ExternalLogins":
-        """Manage the external CLI's account metadata in the active Hermes profile."""
+        """Manage the external CLI's account metadata in the active Dazai profile."""
         from agent.credential_pool.logins import ExternalLogins
 
         if not isinstance(self.transport, ExternalProcess):
@@ -244,7 +244,7 @@ class _ProcessProfile(ProviderProfile):
         self._process_env: EnvBuilder = _undeclared_env
 
     def create_client(self, **client_kwargs: Unpack[ClientOptions]) -> ProcessClient:
-        from hermes_cli.plugins_dispatch import PluginDispatchMixin
+        from dazai_cli.plugins_dispatch import PluginDispatchMixin
 
         # A factory written before `env` existed, or one that cannot say, keeps its own environment policy.
         if PluginDispatchMixin._hook_callback_kwargs(self._client, {"env": None}, on_uninspectable_all=False):
@@ -278,7 +278,7 @@ class SelectingClient:
     ``create``; the auxiliary router builds :class:`AsyncSelectingClient` for awaiting callers. Every
     other attribute (``cancel``, ``base_url``, capability flags) is the plugin client's own."""
 
-    HERMES_ASYNC_CLIENT = AsyncSelectingClient
+    DAZAI_ASYNC_CLIENT = AsyncSelectingClient
 
     def __init__(self, client: ProcessClient) -> None:
         self._client = client
@@ -315,7 +315,7 @@ def acp_environment(profile: ProviderProfile) -> dict[str, str]:
 
 
 def _undeclared_env(keep: tuple[str, ...]) -> dict[str, str]:
-    from hermes_cli.plugin_sdk.services import process_env
+    from dazai_cli.plugin_sdk.services import process_env
 
     return process_env(keep, None)
 
@@ -329,10 +329,10 @@ def bind_process_env(profile: ProviderProfile, build: EnvBuilder) -> None:
 
 
 def call_usage(usage: "CanonicalUsage") -> "CallUsage":
-    """Hermes' counted usage as the plain record a pricing hook reads."""
+    """Dazai' counted usage as the plain record a pricing hook reads."""
     from types import MappingProxyType
 
-    from hermes_sdk.models import CallUsage
+    from dazai_sdk.models import CallUsage
 
     reported = usage.raw_usage if isinstance(usage.raw_usage, Mapping) else {}
     return CallUsage(
@@ -342,7 +342,7 @@ def call_usage(usage: "CanonicalUsage") -> "CallUsage":
 
 
 def cost_result(cost: "UsageCost") -> "CostResult":
-    """A pricing hook's answer as the price Hermes records; an amount is the provider's own figure."""
+    """A pricing hook's answer as the price Dazai records; an amount is the provider's own figure."""
     from decimal import Decimal
 
     from agent.usage_pricing import CostResult
@@ -369,7 +369,7 @@ def usage_snapshot(provider: str, usage: "AccountUsage") -> "AccountUsageSnapsho
     from datetime import UTC, datetime
 
     from agent.account_usage import AccountUsageSnapshot, AccountUsageWindow
-    from hermes_sdk.models import AccountUsage
+    from dazai_sdk.models import AccountUsage
 
     if not isinstance(usage, AccountUsage):
         raise TypeError(f"Expected AccountUsage, got {type(usage).__name__}")
@@ -392,7 +392,7 @@ def request_context(reasoning_config: Mapping[str, object] | None, context: Mapp
     """The request `build_api_kwargs_extras` describes. Only the conversation's own requests carry a
     session id; a delegated child's carry its parent's sibling cache scope."""
     from agent.prompt_cache_scope import is_sibling_cache_scope
-    from hermes_sdk.models import RequestContext
+    from dazai_sdk.models import RequestContext
 
     effort: str | None = None
     if isinstance(reasoning_config, Mapping):

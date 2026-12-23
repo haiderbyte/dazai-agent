@@ -27,7 +27,7 @@ vi.mock('node:url', async importOriginal => {
   }
 })
 
-import { setSensitiveHermesHome } from './hardening'
+import { setSensitiveDazaiHome } from './hardening'
 import {
   fileUrlHostOutsidePin,
   installPreviewFileScope,
@@ -327,30 +327,30 @@ describe('preview file:// gate', () => {
 
 describe('pages opened from a shared folder load only themselves', () => {
   let home: string
-  let hermesHome: string
+  let dazaiHome: string
 
   beforeAll(() => {
     home = at('home')
-    hermesHome = at('home', '.hermes')
+    dazaiHome = at('home', '.dazai')
 
     for (const rel of [
       'home/report.html',
       'home/notes.txt',
       'home/docs/a.txt',
-      'home/.hermes/cache/documents/mail.html',
-      'home/.hermes/cache/documents/other-chat.pdf',
-      'home/.hermes/profiles/work/cache/documents/mail.html',
-      'home/.hermes/profiles/work/cache/documents/other.txt',
-      'home/.hermes/cache/scratch/page.html',
-      'home/.hermes/cache/scratch/other.txt',
-      'home/.hermes/attachments/uploaded.html',
-      'home/.hermes/attachments/other-chat.pdf',
-      'home/.hermes/profiles/work/attachments/uploaded.html',
-      'home/.hermes/profiles/work/attachments/other-chat.txt',
-      'home/.hermes/uploads/web-page.html',
-      'home/.hermes/uploads/web-other.txt',
-      'home/.hermes/cache/images/page.html',
-      'home/.hermes/cache/images/other.png',
+      'home/.dazai/cache/documents/mail.html',
+      'home/.dazai/cache/documents/other-chat.pdf',
+      'home/.dazai/profiles/work/cache/documents/mail.html',
+      'home/.dazai/profiles/work/cache/documents/other.txt',
+      'home/.dazai/cache/scratch/page.html',
+      'home/.dazai/cache/scratch/other.txt',
+      'home/.dazai/attachments/uploaded.html',
+      'home/.dazai/attachments/other-chat.pdf',
+      'home/.dazai/profiles/work/attachments/uploaded.html',
+      'home/.dazai/profiles/work/attachments/other-chat.txt',
+      'home/.dazai/uploads/web-page.html',
+      'home/.dazai/uploads/web-other.txt',
+      'home/.dazai/cache/images/page.html',
+      'home/.dazai/cache/images/other.png',
       'elsewhere/work/attachments/uploaded.html',
       'elsewhere/work/attachments/other-chat.txt'
     ]) {
@@ -358,27 +358,27 @@ describe('pages opened from a shared folder load only themselves', () => {
     }
 
     if (linked) {
-      fs.symlinkSync(at('elsewhere', 'work'), at('home', '.hermes', 'profiles', 'linked'))
+      fs.symlinkSync(at('elsewhere', 'work'), at('home', '.dazai', 'profiles', 'linked'))
     }
   })
 
   afterEach(() => {
     vi.unstubAllEnvs()
-    setSensitiveHermesHome(null)
+    setSensitiveDazaiHome(null)
   })
 
   it.each([
     ['home folder', 'home', 'report.html', 'notes.txt'],
-    ['attachment cache', 'home/.hermes/cache/documents', 'mail.html', 'other-chat.pdf'],
-    ['profile attachment cache', 'home/.hermes/profiles/work/cache/documents', 'mail.html', 'other.txt'],
-    ['scratch folder', 'home/.hermes/cache/scratch', 'page.html', 'other.txt'],
-    ['chat attachments', 'home/.hermes/attachments', 'uploaded.html', 'other-chat.pdf'],
-    ['profile chat attachments', 'home/.hermes/profiles/work/attachments', 'uploaded.html', 'other-chat.txt'],
-    ['browser uploads', 'home/.hermes/uploads', 'web-page.html', 'web-other.txt'],
-    ['gateway image cache', 'home/.hermes/cache/images', 'page.html', 'other.png']
+    ['attachment cache', 'home/.dazai/cache/documents', 'mail.html', 'other-chat.pdf'],
+    ['profile attachment cache', 'home/.dazai/profiles/work/cache/documents', 'mail.html', 'other.txt'],
+    ['scratch folder', 'home/.dazai/cache/scratch', 'page.html', 'other.txt'],
+    ['chat attachments', 'home/.dazai/attachments', 'uploaded.html', 'other-chat.pdf'],
+    ['profile chat attachments', 'home/.dazai/profiles/work/attachments', 'uploaded.html', 'other-chat.txt'],
+    ['browser uploads', 'home/.dazai/uploads', 'web-page.html', 'web-other.txt'],
+    ['gateway image cache', 'home/.dazai/cache/images', 'page.html', 'other.png']
   ])('%s', async (_label, dir, page, neighbour) => {
     stubHome(home)
-    setSensitiveHermesHome(hermesHome)
+    setSensitiveDazaiHome(dazaiHome)
     const { guest, load } = await openedAt(path.join(fixture, dir, page))
 
     expect(await load(path.join(fixture, dir, page), 'subFrame', guest)).toBe(true)
@@ -386,16 +386,16 @@ describe('pages opened from a shared folder load only themselves', () => {
   })
 
   // Trailing spaces are legal in POSIX names (not on Windows); a registered home is never trimmed.
-  it.skipIf(process.platform === 'win32')('a registered Hermes home whose name ends in a space', async () => {
-    for (const rel of ['spaced/hermes /attachments/uploaded.html', 'spaced/hermes /attachments/other-chat.txt']) {
+  it.skipIf(process.platform === 'win32')('a registered Dazai home whose name ends in a space', async () => {
+    for (const rel of ['spaced/dazai /attachments/uploaded.html', 'spaced/dazai /attachments/other-chat.txt']) {
       write(rel)
     }
 
-    setSensitiveHermesHome(at('spaced', 'hermes '))
-    const { guest, load } = await openedAt(at('spaced', 'hermes ', 'attachments', 'uploaded.html'))
+    setSensitiveDazaiHome(at('spaced', 'dazai '))
+    const { guest, load } = await openedAt(at('spaced', 'dazai ', 'attachments', 'uploaded.html'))
 
-    expect(await load(at('spaced', 'hermes ', 'attachments', 'uploaded.html'), 'subFrame', guest)).toBe(true)
-    expect(await load(at('spaced', 'hermes ', 'attachments', 'other-chat.txt'), 'xhr', guest)).toBe(false)
+    expect(await load(at('spaced', 'dazai ', 'attachments', 'uploaded.html'), 'subFrame', guest)).toBe(true)
+    expect(await load(at('spaced', 'dazai ', 'attachments', 'other-chat.txt'), 'xhr', guest)).toBe(false)
   })
 
   it('an empty HOME names no shared folder, so a page in the working directory keeps its siblings', async () => {
@@ -435,7 +435,7 @@ describe('pages opened from a shared folder load only themselves', () => {
 
     write('later/attachments/uploaded.html')
     write('later/attachments/other-chat.txt')
-    setSensitiveHermesHome(hermesHome)
+    setSensitiveDazaiHome(dazaiHome)
     const { load, session } = fakeSession()
     installPreviewFileScope(session)
 
@@ -446,8 +446,8 @@ describe('pages opened from a shared folder load only themselves', () => {
     before.emit('did-navigate', {}, pathToFileURL(outside).href)
     expect(await load(at('later', 'attachments', 'other-chat.txt'), 'xhr', before)).toBe(true)
 
-    fs.symlinkSync(at('later'), at('home', '.hermes', 'profiles', 'later'))
-    const page = at('home', '.hermes', 'profiles', 'later', 'attachments', 'uploaded.html')
+    fs.symlinkSync(at('later'), at('home', '.dazai', 'profiles', 'later'))
+    const page = at('home', '.dazai', 'profiles', 'later', 'attachments', 'uploaded.html')
     const guest = fakeGuest()
     expect(await load(page, 'mainFrame', guest)).toBe(true)
     guest.emit('did-navigate', {}, pathToFileURL(page).href)
@@ -455,13 +455,13 @@ describe('pages opened from a shared folder load only themselves', () => {
     expect(await load(at('later', 'attachments', 'other-chat.txt'), 'xhr', guest)).toBe(false)
   })
 
-  it('a profile home linked from outside the Hermes home', async context => {
+  it('a profile home linked from outside the Dazai home', async context => {
     if (!linked) {
       context.skip('Windows symlinks require Developer Mode or elevation')
     }
 
-    setSensitiveHermesHome(hermesHome)
-    const { guest, load } = await openedAt(at('home', '.hermes', 'profiles', 'linked', 'attachments', 'uploaded.html'))
+    setSensitiveDazaiHome(dazaiHome)
+    const { guest, load } = await openedAt(at('home', '.dazai', 'profiles', 'linked', 'attachments', 'uploaded.html'))
 
     expect(await load(at('elsewhere', 'work', 'attachments', 'other-chat.txt'), 'xhr', guest)).toBe(false)
   })

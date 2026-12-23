@@ -1,10 +1,10 @@
 import { useStore } from '@nanostores/react'
 import { useMemo } from 'react'
 
-import { $botMeta, $lastRoster } from '@/plugins/hermes-bots/data'
-import { screenBotForRoute } from '@/plugins/hermes-bots/screen-portal'
-import type { RosterRow } from '@/plugins/hermes-bots/types'
-import { $botSections, groupRowsBySection, type SectionBlock } from '@/plugins/hermes-bots/user-sections'
+import { $botMeta, $lastRoster } from '@/plugins/dazai-bots/data'
+import { screenBotForRoute } from '@/plugins/dazai-bots/screen-portal'
+import type { RosterRow } from '@/plugins/dazai-bots/types'
+import { $botSections, groupRowsBySection, type SectionBlock } from '@/plugins/dazai-bots/user-sections'
 
 import { useBotModeLoaded } from './simplified-bot-chat-row'
 import { type SimplifiedAgent, useSimplifiedOwner } from './use-simplified-agents'

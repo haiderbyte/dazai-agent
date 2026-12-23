@@ -62,7 +62,7 @@ export interface DazaiDiagnostics {
   appVersion: string
   configPath: string
   electron: string
-  hermesHome: string
+  dazaiHome: string
   model: string | null
   node: string
   platform: string
@@ -73,7 +73,7 @@ export interface DazaiDiagnostics {
 export interface DazaiCompanionBridgeDeps {
   appVersion: () => string
   getMainWindow: () => BrowserWindow | null
-  hermesHome: string
+  dazaiHome: string
   iconPath: () => string | undefined
   log: (message: string) => void
   preloadPath: string
@@ -93,8 +93,8 @@ export interface DazaiCompanionBridge {
 }
 
 export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): DazaiCompanionBridge {
-  const configFile = path.join(deps.hermesHome, DAZAI_CONFIG_FILE)
-  const approvalsRoot = path.join(deps.hermesHome, APPROVALS_DIR)
+  const configFile = path.join(deps.dazaiHome, DAZAI_CONFIG_FILE)
+  const approvalsRoot = path.join(deps.dazaiHome, APPROVALS_DIR)
   const pendingDir = path.join(approvalsRoot, PENDING_DIR)
   const markerFile = path.join(approvalsRoot, DESKTOP_MARKER)
 
@@ -147,7 +147,7 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
 
     for (const win of BrowserWindow.getAllWindows()) {
       if (!win.isDestroyed()) {
-        win.webContents.send('hermes:dazai:config-changed', payload)
+        win.webContents.send('dazai:dazai:config-changed', payload)
       }
     }
   }
@@ -285,7 +285,7 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
       return
     }
 
-    const deliver = () => win.webContents.send('hermes:dazai:action', { action })
+    const deliver = () => win.webContents.send('dazai:dazai:action', { action })
 
     if (win.webContents.isLoading()) {
       win.webContents.once('did-finish-load', deliver)
@@ -434,14 +434,14 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
       })
       approvalWindow.webContents.once('did-finish-load', () => {
         if (activeApproval && approvalWindow && !approvalWindow.isDestroyed()) {
-          approvalWindow.webContents.send('hermes:dazai:approval-request', activeApproval)
+          approvalWindow.webContents.send('dazai:dazai:approval-request', activeApproval)
         }
       })
       loadWindow(approvalWindow, 'dazai-approval', 'Approval prompt')
     } else {
       approvalWindow.show()
       approvalWindow.focus()
-      approvalWindow.webContents.send('hermes:dazai:approval-request', request)
+      approvalWindow.webContents.send('dazai:dazai:approval-request', request)
     }
   }
 
@@ -552,7 +552,7 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
 
   function parseProviderModel(): { model: string | null; provider: string | null } {
     try {
-      const text = fs.readFileSync(path.join(deps.hermesHome, 'config.yaml'), 'utf8')
+      const text = fs.readFileSync(path.join(deps.dazaiHome, 'config.yaml'), 'utf8')
       const provider = text.match(/^\s{0,2}provider:\s*['"]?([^'"\n#]+)/m)?.[1]?.trim() ?? null
       const modelBlock = text.match(/^\s{0,2}model:\s*\n(?:[ \t]+.*\n)*?[ \t]{2,}(?:default|name):\s*['"]?([^'"\n#]+)/m)?.[1]?.trim()
       const modelInline = text.match(/^\s{0,2}model:\s*['"]?([^'"\n#]+)/m)?.[1]?.trim()
@@ -574,7 +574,7 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
       electron: process.versions.electron ?? '',
       node: process.version,
       platform: process.platform,
-      hermesHome: deps.hermesHome,
+      dazaiHome: deps.dazaiHome,
       configPath: configFile,
       provider,
       model,
@@ -594,19 +594,19 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
   }
 
   // IPC must exist before any window loads its renderer.
-  ipcMain.handle('hermes:dazai:config:get', () => snapshot())
-  ipcMain.handle('hermes:dazai:config:set', (_event, patch) => {
+  ipcMain.handle('dazai:dazai:config:get', () => snapshot())
+  ipcMain.handle('dazai:dazai:config:set', (_event, patch) => {
     const next = applyDazaiConfigPatch(config, patch)
 
     return commitConfig(next)
   })
-  ipcMain.handle('hermes:dazai:guardbox:evaluate', (_event, request) => evaluateForRenderer(request))
-  ipcMain.handle('hermes:dazai:guardbox:describe', () => ({
+  ipcMain.handle('dazai:dazai:guardbox:evaluate', (_event, request) => evaluateForRenderer(request))
+  ipcMain.handle('dazai:dazai:guardbox:describe', () => ({
     descriptions: DAZAI_GUARD_PRESET_DESCRIPTIONS,
     presets: DAZAI_GUARD_PRESETS
   }))
-  ipcMain.handle('hermes:dazai:approval:current', () => activeApproval)
-  ipcMain.handle('hermes:dazai:approval:decide', (_event, payload) => {
+  ipcMain.handle('dazai:dazai:approval:current', () => activeApproval)
+  ipcMain.handle('dazai:dazai:approval:decide', (_event, payload) => {
     const record = payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : {}
     const id = typeof record.id === 'string' ? record.id : ''
     const choice = record.choice === 'always' || record.choice === 'deny' || record.choice === 'once' ? record.choice : null
@@ -619,23 +619,23 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
 
     return { ok: true }
   })
-  ipcMain.handle('hermes:dazai:diagnostics', () => diagnostics())
-  ipcMain.handle('hermes:dazai:open-settings', () => {
+  ipcMain.handle('dazai:dazai:diagnostics', () => diagnostics())
+  ipcMain.handle('dazai:dazai:open-settings', () => {
     openSettingsWindow()
 
     return { ok: true }
   })
-  ipcMain.handle('hermes:dazai:companion:open', () => {
+  ipcMain.handle('dazai:dazai:companion:open', () => {
     openCompanionWindow()
 
     return { ok: true }
   })
-  ipcMain.handle('hermes:dazai:new-chat', () => {
+  ipcMain.handle('dazai:dazai:new-chat', () => {
     sendAction('new-chat', true)
 
     return { ok: true }
   })
-  ipcMain.handle('hermes:dazai:approvals:remove', (_event, payload) => {
+  ipcMain.handle('dazai:dazai:approvals:remove', (_event, payload) => {
     const record = payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : {}
     const list = record.list === 'deny' ? 'deny' : 'allow'
     const pattern = typeof record.pattern === 'string' ? record.pattern : ''
@@ -649,7 +649,7 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
 
     return commitConfig(next)
   })
-  ipcMain.handle('hermes:dazai:approvals:add', (_event, payload) => {
+  ipcMain.handle('dazai:dazai:approvals:add', (_event, payload) => {
     const record = payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : {}
     const pattern = typeof record.pattern === 'string' ? record.pattern.trim() : ''
     const choice = record.list === 'deny' ? 'deny' : 'always'

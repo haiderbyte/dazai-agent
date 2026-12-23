@@ -1,6 +1,6 @@
-import { stripAnsi } from '@hermes/shared/ansi'
-import { compactNumber } from '@hermes/shared/format'
-import type { ToolLabel } from '@hermes/shared/gateway-events'
+import { stripAnsi } from '@dazai/shared/ansi'
+import { compactNumber } from '@dazai/shared/format'
+import type { ToolLabel } from '@dazai/shared/gateway-events'
 
 import {
   LIVE_RENDER_MAX_CHARS,

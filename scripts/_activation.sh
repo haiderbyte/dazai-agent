@@ -1,14 +1,14 @@
-# Sourced, never executed: how a POSIX shell gets the Hermes dev environment.
-# `activate` (interactive, reversible) and `scripts/run-in-hermes-env` (a child
+# Sourced, never executed: how a POSIX shell gets the Dazai dev environment.
+# `activate` (interactive, reversible) and `scripts/run-in-dazai-env` (a child
 # process, one-way) both build on it; neither owns any of it.
 #
-#   hermes_sync REPO [FLAG]         bring the install up to date (setup-hermes.sh)
-#   hermes_compose_env REPO DIALECT print the composed environment, `sh` or `fish`
-#   hermes_apply_env SCRIPT         evaluate a composed `sh` script into this shell
-#   hermes_activation_current REPO  is the inherited environment still REPO's?
-#   hermes_ensure_env REPO          sync, compose and apply unless it is current
+#   dazai_sync REPO [FLAG]         bring the install up to date (setup-dazai.sh)
+#   dazai_compose_env REPO DIALECT print the composed environment, `sh` or `fish`
+#   dazai_apply_env SCRIPT         evaluate a composed `sh` script into this shell
+#   dazai_activation_current REPO  is the inherited environment still REPO's?
+#   dazai_ensure_env REPO          sync, compose and apply unless it is current
 #
-# pm records, beside the installed-state file named by __HERMES_ACTIVATED, one
+# pm records, beside the installed-state file named by __DAZAI_ACTIVATED, one
 # stamp per dependency input carrying the exact mtime that input had when the
 # install was last verified against it (pm.environments.record_activation_inputs).
 # Any input whose mtime DIFFERS from its stamp (newer or older, since a branch
@@ -19,26 +19,26 @@
 # stale, and so does an install that did not build the test environment:
 # every environment this library composes includes it.
 
-# hermes_sync REPO [--test-environment[=EXTRAS]]: run setup in a child, so a
+# dazai_sync REPO [--test-environment[=EXTRAS]]: run setup in a child, so a
 # failure cannot exit or half-change the caller's shell and setup never
 # republishes launchers or shell config. Progress goes to stderr.
-hermes_sync() {
+dazai_sync() {
     local repo="$1" test_environment="${2:---test-environment}"
     (
         unset PYTHONHOME PYTHONPATH VIRTUAL_ENV
-        bash "$repo/setup-hermes.sh" --runtime-only "$test_environment"
+        bash "$repo/setup-dazai.sh" --runtime-only "$test_environment"
     ) >&2
 }
 
-# hermes_bootstrap_python REPO: print the interpreter that can run pm before
+# dazai_bootstrap_python REPO: print the interpreter that can run pm before
 # any dependency is importable. It only emits the environment; it installs nothing.
-hermes_bootstrap_python() {
+dazai_bootstrap_python() {
     local repo="$1" store candidate
     for candidate in "$repo/.venv/bin/python" "$repo/.venv/Scripts/python.exe" \
                      "$repo/venv/bin/python" "$repo/venv/Scripts/python.exe"; do
         [ -x "$candidate" ] && { printf '%s\n' "$candidate"; return 0; }
     done
-    for store in "${HERMES_RUNTIME_DIR:-}" "$repo/../tools" "${HERMES_HOME:-$HOME/.hermes}/tools"; do
+    for store in "${DAZAI_RUNTIME_DIR:-}" "$repo/../tools" "${DAZAI_HOME:-$HOME/.dazai}/tools"; do
         [ -n "$store" ] || continue
         for candidate in "$store"/python-*/bin/python3 "$store"/python-*/python.exe \
                          "$store"/python-*/bin/python "$store"/python-*/bin/python.exe; do
@@ -48,24 +48,24 @@ hermes_bootstrap_python() {
     return 1
 }
 
-# hermes_compose_env REPO DIALECT: print the environment of the installed state
+# dazai_compose_env REPO DIALECT: print the environment of the installed state
 # as a script for a shell of DIALECT (`sh` or `fish`).
-hermes_compose_env() {
+dazai_compose_env() {
     local repo="$1" dialect="$2" python script
-    python="$(hermes_bootstrap_python "$repo")" || {
-        echo "no bootstrap Python found; run setup-hermes.sh" >&2
+    python="$(dazai_bootstrap_python "$repo")" || {
+        echo "no bootstrap Python found; run setup-dazai.sh" >&2
         return 1
     }
     script="$(PYTHONHOME= PYTHONPATH="$repo" "$python" -m pm.environments --format "$dialect")" &&
         [ -n "$script" ] || {
-        echo "could not read pm env (run ./setup-hermes.sh first)" >&2
+        echo "could not read pm env (run ./setup-dazai.sh first)" >&2
         return 1
     }
     printf '%s\n' "$script"
 }
 
-# hermes_apply_env SCRIPT: evaluate a script from `hermes_compose_env REPO sh`.
-hermes_apply_env() {
+# dazai_apply_env SCRIPT: evaluate a script from `dazai_compose_env REPO sh`.
+dazai_apply_env() {
     # Resolved before the eval replaces PATH.
     local cygpath name
     cygpath="$(command -v cygpath 2>/dev/null || :)"
@@ -83,18 +83,18 @@ hermes_apply_env() {
     fi
 }
 
-# hermes_activation_current REPO: status 0 when the inherited environment
+# dazai_activation_current REPO: status 0 when the inherited environment
 # matches REPO's current inputs.
-hermes_activation_current() {
+dazai_activation_current() {
     local repo="$1" sentinel stamps stamp input stamped=0
-    [ -n "${__HERMES_ACTIVATED:-}" ] && [ -e "${__HERMES_ACTIVATED}" ] || return 1
+    [ -n "${__DAZAI_ACTIVATED:-}" ] && [ -e "${__DAZAI_ACTIVATED}" ] || return 1
     # activate.ps1 records a Windows path; Git Bash accepts it with slashes.
-    sentinel="${__HERMES_ACTIVATED//\\//}"
+    sentinel="${__DAZAI_ACTIVATED//\\//}"
     stamps="${sentinel%/*}/inputs"
     [ -f "$stamps/.project-root" ] && [ -f "$stamps/.test-environment" ] || return 1
     # Test environments are shared and reclaimed once no checkout selects them,
     # so one this shell composed may be gone (or was never composed); then the shell is stale too.
-    [ -n "${__HERMES_TEST_PYTHON:-}" ] && [ -e "${__HERMES_TEST_PYTHON//\\//}" ] || return 1
+    [ -n "${__DAZAI_TEST_PYTHON:-}" ] && [ -e "${__DAZAI_TEST_PYTHON//\\//}" ] || return 1
     local owner="$repo" recorded
     recorded="$(< "$stamps/.project-root")"
     if command -v cygpath >/dev/null 2>&1; then
@@ -115,21 +115,21 @@ hermes_activation_current() {
     [ "$stamped" = 1 ]
 }
 
-# hermes_ensure_env REPO: leave this shell with REPO's environment, doing
+# dazai_ensure_env REPO: leave this shell with REPO's environment, doing
 # nothing when the inherited one is current.
-hermes_ensure_env() {
+dazai_ensure_env() {
     local repo="$1" script
-    hermes_activation_current "$repo" && return 0
+    dazai_activation_current "$repo" && return 0
     # An ordinary git command must not bootstrap into the implicit user home.
-    if [[ ${__HERMES_GIT_HOOK:-} == 1 ]] &&
-       [[ ${HERMES_HOME:-} != *[![:space:]]* || ${HERMES_RUNTIME_DIR:-} != *[![:space:]]* ]]; then
-        echo "git hook needs the Hermes dev environment: run 'source ./activate' at the checkout root, then retry" >&2
+    if [[ ${__DAZAI_GIT_HOOK:-} == 1 ]] &&
+       [[ ${DAZAI_HOME:-} != *[![:space:]]* || ${DAZAI_RUNTIME_DIR:-} != *[![:space:]]* ]]; then
+        echo "git hook needs the Dazai dev environment: run 'source ./activate' at the checkout root, then retry" >&2
         return 1
     fi
-    hermes_sync "$repo" || {
+    dazai_sync "$repo" || {
         echo "setup failed" >&2
         return 1
     }
-    script="$(hermes_compose_env "$repo" sh)" || return 1
-    hermes_apply_env "$script"
+    script="$(dazai_compose_env "$repo" sh)" || return 1
+    dazai_apply_env "$script"
 }

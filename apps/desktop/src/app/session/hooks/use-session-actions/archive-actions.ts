@@ -1,8 +1,8 @@
 import { useCallback } from 'react'
 
 import { getApiRequestProfile } from '@/api/client'
-import type { SessionInfo } from '@/hermes'
-import { setSessionArchived } from '@/hermes'
+import type { SessionInfo } from '@/dazai'
+import { setSessionArchived } from '@/dazai'
 import { translateNow, useI18n } from '@/i18n'
 import { forgetArchivedSession, rememberArchivedSession, undoArchiveEntry } from '@/store/archive-undo'
 import { currentGatewaySwitchToken, isCurrentGatewaySwitch } from '@/store/gateway-switch'

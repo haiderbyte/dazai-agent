@@ -1,11 +1,11 @@
-"""persistence.sqlite._schema and _schema_ddl stand alone: the DDL carries the table text the updater and gateway downgrade guards look for, and importing both modules loads none of the ``hermes_state`` store or mixin modules.
+"""persistence.sqlite._schema and _schema_ddl stand alone: the DDL carries the table text the updater and gateway downgrade guards look for, and importing both modules loads none of the ``dazai_state`` store or mixin modules.
 """
 
 import subprocess
 import sys
 from pathlib import Path
 
-from hermes_cli.update_downgrade_guard import _RUNTIME_SCHEMA_MARKER
+from dazai_cli.update_downgrade_guard import _RUNTIME_SCHEMA_MARKER
 from persistence.sqlite import _schema, _schema_ddl
 
 
@@ -17,8 +17,8 @@ def test_downgrade_guard_marker_present():
 def test_imports_no_legacy_store_or_mixin_module():
     probe = (
         "import sys, persistence.sqlite._schema, persistence.sqlite._schema_ddl\n"
-        "mixins = ('hermes_state', 'hermes_state_schema', 'hermes_state_fts', 'hermes_state_search',"
-        " 'hermes_state_titles', 'hermes_state_gateway', 'hermes_state_sessions', 'hermes_state_messages')\n"
+        "mixins = ('dazai_state', 'dazai_state_schema', 'dazai_state_fts', 'dazai_state_search',"
+        " 'dazai_state_titles', 'dazai_state_gateway', 'dazai_state_sessions', 'dazai_state_messages')\n"
         "print(sorted(m for m in mixins if m in sys.modules))\n"
     )
     root = Path(_schema.__file__).resolve().parents[2]

@@ -11,7 +11,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Union
 from urllib.parse import unquote, urlsplit
 
 import httpx
-import hermes_yaml as yaml
+import dazai_yaml as yaml
 from agent.skill_utils import EXCLUDED_SKILL_DIRS
 
 logger = logging.getLogger("tools.skills_hub")
@@ -186,11 +186,11 @@ def _parse_frontmatter(content: str) -> dict:
         return {}
 
 
-def _hermes_tags(fm: dict) -> Any:
-    """``metadata.hermes.tags`` from parsed frontmatter, or ``[]`` (unvalidated type)."""
+def _dazai_tags(fm: dict) -> Any:
+    """``metadata.dazai.tags`` from parsed frontmatter, or ``[]`` (unvalidated type)."""
     metadata = fm.get("metadata", {})
-    hermes_meta = metadata.get("hermes", {}) if isinstance(metadata, dict) else None
-    return hermes_meta.get("tags", []) if isinstance(hermes_meta, dict) else []
+    dazai_meta = metadata.get("dazai", {}) if isinstance(metadata, dict) else None
+    return dazai_meta.get("tags", []) if isinstance(dazai_meta, dict) else []
 
 
 def source_url_for_bundle(bundle: SkillBundle) -> str:

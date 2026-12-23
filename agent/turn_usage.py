@@ -21,7 +21,7 @@ from agent.usage_anchor import capture_usage_anchor, set_usage_anchor
 from agent.usage_pricing import (
     CanonicalUsage, CostResult, estimate_usage_cost, normalize_usage, positive_finite_usd, with_served_service_tier,
 )
-from hermes_constants import PARTIAL_STREAM_STUB_ID
+from dazai_constants import PARTIAL_STREAM_STUB_ID
 
 logger = logging.getLogger("agent.conversation_loop")
 _USAGE_ALREADY_SETTLED_SENTINEL = object()
