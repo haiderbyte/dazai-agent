@@ -58,26 +58,39 @@ jobs:
           pnpm --version
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
-      - name: Build renderer
+      - name: Build desktop dist (renderer + main + native deps)
         working-directory: apps/desktop
         run: pnpm run build
-      - name: Package Windows app (unpacked)
-        working-directory: apps/desktop
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-          NODE_OPTIONS: '--max-old-space-size=8192'
-        run: pnpm exec electron-builder --win --dir --publish never
-      - name: Archive build
+      - name: Package Windows app (portable)
         shell: pwsh
         run: |
-          $dir = Get-ChildItem -Path apps/desktop -Directory -Recurse -Filter 'win-unpacked' | Select-Object -First 1
-          if (-not $dir) {
-            $exe = Get-ChildItem -Path apps/desktop -Recurse -Filter '*.exe' | Where-Object { $_.FullName -notmatch 'node_modules' } | Select-Object -First 1
-            if (-not $exe) { throw 'No packaged Windows output found' }
-            Compress-Archive -Path $exe.Directory.FullName -DestinationPath DazaiAgent-win-x64.zip
-          } else {
-            Compress-Archive -Path $dir.FullName -DestinationPath DazaiAgent-win-x64.zip
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content 'apps/desktop/package.json' -Raw | ConvertFrom-Json).devDependencies.electron
+          Write-Host "Electron version: $version"
+          $zipName = "electron-v$version-win32-x64.zip"
+          $url = "https://github.com/electron/electron/releases/download/v$version/$zipName"
+          $release = Resolve-Path 'apps/desktop' | ForEach-Object { Join-Path $_ 'release' }
+          $out = Join-Path $release 'win-unpacked'
+          Remove-Item -Recurse -Force $release -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          Invoke-WebRequest -Uri $url -OutFile $zipName
+          Expand-Archive -Path $zipName -DestinationPath $out -Force
+          if (-not (Test-Path "$out/electron.exe")) { throw 'electron.exe missing after extract' }
+          Rename-Item "$out/electron.exe" 'DazaiAgent.exe'
+          $app = Join-Path $out 'resources/app'
+          New-Item -ItemType Directory -Force -Path $app | Out-Null
+          Copy-Item -Recurse -Force 'apps/desktop/dist' (Join-Path $app 'dist')
+          if (-not (Test-Path (Join-Path $app 'dist/electron-main.mjs'))) { throw 'dist/electron-main.mjs missing' }
+          Copy-Item -Force 'apps/desktop/assets/icon.ico' (Join-Path $out 'resources/icon.ico')
+          if (Test-Path 'apps/desktop/build/install-stamp.json') { Copy-Item 'apps/desktop/build/install-stamp.json' (Join-Path $out 'resources/install-stamp.json') }
+          foreach ($extra in @('apps/desktop/scripts/update-relaunch-waiter.ps1','apps/desktop/scripts/stage-msix-update.ps1')) {
+            if (Test-Path $extra) { Copy-Item $extra (Join-Path $out 'resources') }
           }
+          Remove-Item -Force (Join-Path $out 'resources/default_app.asar') -ErrorAction SilentlyContinue
+          $pkg = [ordered]@{ name='dazai-agent'; productName='Dazai Agent'; version='1.0.0'; private=$true; type='module'; main='dist/electron-main.mjs' } | ConvertTo-Json
+          Set-Content -Path (Join-Path $app 'package.json') -Value $pkg -Encoding utf8
+          Compress-Archive -Path $out -DestinationPath 'DazaiAgent-win-x64.zip'
+          Get-Item 'DazaiAgent-win-x64.zip' | Select-Object FullName, Length
       - uses: actions/upload-artifact@v4
         with:
           name: DazaiAgent-win-x64
