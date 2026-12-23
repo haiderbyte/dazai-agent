@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the Dazai Desktop defaults, assets and 0.4.0 avatar model.
+"""Apply the Dazai Desktop defaults, assets and 0.4.1 avatar model.
 
 Idempotent: safe to run on every CI job and on a fresh clone. Downloads the
 small JPG derivatives of the owner's mascot art from the public
@@ -8,9 +8,9 @@ Dazai `.iki` puppet model from the committed base art
 (apps/desktop/src/assets/dazai/dazai_base.png) with
 `.github/scripts/dazai_model.py`, then patches the desktop sources in place:
 
-  * apps/desktop/src/assets/dazai/dazai.iki                 (0.4.0 model)
+  * apps/desktop/src/assets/dazai/dazai.iki                 (0.4.1 model)
   * apps/desktop/src/i18n/languages.ts                       (Arabic default)
-  * apps/desktop/package.json                                (Dazai Agent, 0.4.0)
+  * apps/desktop/package.json                                (Dazai Agent, 0.4.1)
   * apps/desktop/electron/secret-storage-policy.ts           (DPAPI default)
   * apps/desktop/src/entry.ts                                (mount companion)
 
@@ -87,18 +87,26 @@ def build_model() -> list[str]:
         model = dazai_model.build_model(layers)
         data = json.dumps(model, separators=(",", ":")).encode("utf-8")
     except Exception as exc:
-        print(f"WARN: could not build dazai.iki: {exc}", file=sys.stderr)
-        return []
+        print(f"ERROR: could not build dazai.iki: {exc}", file=sys.stderr)
+        raise
     if not data or b'"version"' not in data[:128]:
-        print("WARN: built dazai.iki does not look like an Iki model", file=sys.stderr)
-        return []
+        raise RuntimeError("built dazai.iki does not look like an Iki model")
+    required = {
+        "hair_back", "hair_front", "face", "neck", "eye_L_white", "eye_R_white",
+        "lid_L", "lid_R", "brow_L", "brow_R", "mouth_neutral", "mouth_smile",
+        "mouth_frown", "mouth_laugh", "mouth_open",
+    }
+    present = {part["id"] for part in model["parts"]}
+    missing = sorted(required - present)
+    if missing:
+        raise RuntimeError(f"built dazai.iki is missing layers: {missing}")
     changed: list[str] = []
     if not target.exists() or target.read_bytes() != data:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
         changed.append(MODEL_PATH)
     manifest = {
-        "generator": "dazai_model.py@0.4.0",
+        "generator": "dazai_model.py@0.4.1",
         "parts": len(model["parts"]),
         "parameters": len(model["parameters"]),
         "expressions": [e["id"] for e in model["expressions"]],
@@ -141,7 +149,7 @@ def patch_package_json() -> bool:
     for key, value in (
         ("name", "dazai-agent"),
         ("productName", "Dazai Agent"),
-        ("version", "0.4.0"),
+        ("version", "0.4.1"),
         ("description", "Native desktop shell for Dazai Agent."),
     ):
         if data.get(key) != value:
