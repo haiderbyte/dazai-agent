@@ -52,8 +52,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
-      - name: Enable pnpm
-        run: corepack enable
+      - name: Install pinned pnpm (pm/lock.json)
+        run: |
+          npm install -g pnpm@12.15.0
+          pnpm --version
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
       - name: Build renderer
