@@ -4,6 +4,7 @@
 
 import { createRoot } from 'react-dom/client'
 
+import { AvatarStatusBanner } from './AvatarStatusBanner'
 import { DazaiSettings } from './DazaiSettings'
 import './dazai-settings.css'
 
@@ -17,5 +18,10 @@ export function mountDazaiSettings(): void {
   document.documentElement.dataset.dazaiWindow = 'settings'
   document.documentElement.dir = 'rtl'
   document.title = 'إعدادات رفيق دزاي'
-  createRoot(root).render(<DazaiSettings />)
+  createRoot(root).render(
+    <>
+      <AvatarStatusBanner />
+      <DazaiSettings />
+    </>
+  )
 }

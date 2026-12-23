@@ -1,0 +1,16 @@
+.dazai-avatar-status {
+  margin: 14px 26px 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  border-radius: 10px;
+  background: rgba(74, 222, 128, 0.08);
+  color: inherit;
+  font-family: system-ui, 'Segoe UI', Tahoma, sans-serif;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dazai-avatar-status.is-fallback {
+  border-color: rgba(252, 165, 165, 0.45);
+  background: rgba(252, 165, 165, 0.08);
+}

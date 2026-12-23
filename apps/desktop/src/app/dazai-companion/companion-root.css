@@ -16,6 +16,11 @@ html[data-dazai-window='companion'] .dazai-companion {
   gap: 10px;
 }
 
+html[data-dazai-window='companion'] .dazai-companion-face {
+  width: 128px;
+  height: 128px;
+}
+
 html[data-dazai-window='companion'] .dazai-companion-bubble {
   max-width: 240px;
   text-align: center;

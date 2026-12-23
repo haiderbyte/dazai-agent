@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 
 import { DazaiCompanion } from './DazaiCompanion'
 import { installDazaiHotkeyBridge } from './hotkeys'
+import { installDazaiSpeechBridge } from './speech-bridge'
 
 const ROOT_ID = 'dazai-companion-root'
 const AUX_WINDOWS = new Set(['dazai-approval', 'dazai-companion', 'dazai-settings'])
@@ -26,6 +27,7 @@ export function installDazaiCompanion(): void {
   }
 
   installDazaiHotkeyBridge()
+  installDazaiSpeechBridge()
 
   const host = document.createElement('div')
   host.id = ROOT_ID

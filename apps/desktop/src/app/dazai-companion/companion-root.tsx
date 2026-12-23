@@ -4,6 +4,7 @@
 import { createRoot } from 'react-dom/client'
 
 import { DazaiCompanion } from '../../dazai-companion/DazaiCompanion'
+import { installDazaiSpeechBridge } from '../../dazai-companion/speech-bridge'
 import '../../dazai-companion/dazai-companion.css'
 import './companion-root.css'
 
@@ -16,6 +17,7 @@ function mount(): void {
 
   document.documentElement.dataset.dazaiWindow = 'companion'
   document.documentElement.dir = 'rtl'
+  installDazaiSpeechBridge()
   createRoot(root).render(<DazaiCompanion />)
 }
 

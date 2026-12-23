@@ -18,6 +18,7 @@
 }
 
 .dazai-companion-face {
+  position: relative;
   width: 92px;
   height: 92px;
   padding: 0;
@@ -31,6 +32,10 @@
   transition: transform 0.16s ease;
 }
 
+.dazai-companion-face.has-avatar {
+  animation: none;
+}
+
 .dazai-companion-face:active {
   transform: scale(0.94);
 }
@@ -42,13 +47,42 @@
   display: block;
 }
 
+.dazai-companion-fallback {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.2s ease;
+}
+
+.dazai-companion-fallback.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dazai-companion-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
 .dazai-companion-face.is-laugh,
 .dazai-companion-face.is-surprised {
   animation: dazai-pop 0.9s ease-in-out infinite;
 }
 
+.dazai-companion-face.is-laugh.has-avatar,
+.dazai-companion-face.is-surprised.has-avatar {
+  animation: none;
+}
+
 .dazai-companion-face.is-think {
   animation: dazai-tilt 3.4s ease-in-out infinite;
+}
+
+.dazai-companion-face.is-think.has-avatar {
+  animation: none;
 }
 
 .dazai-companion-bubble {

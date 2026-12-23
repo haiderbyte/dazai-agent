@@ -7,9 +7,10 @@ import laugh from '../assets/dazai/mascot_laugh.jpg'
 import sad from '../assets/dazai/mascot_sad.jpg'
 import surprised from '../assets/dazai/mascot_surprised.jpg'
 import think from '../assets/dazai/mascot_think.jpg'
+import { DazaiAvatar, type DazaiMood } from './DazaiAvatar'
 import './dazai-companion.css'
 
-export type DazaiMood = 'angry' | 'cry' | 'happy' | 'laugh' | 'sad' | 'surprised' | 'think'
+export type { DazaiMood } from './DazaiAvatar'
 
 const FACES: Record<DazaiMood, string> = { angry, cry, happy, laugh, sad, surprised, think }
 
@@ -35,6 +36,8 @@ export function DazaiCompanion() {
   const [line, setLine] = useState<string>('')
   const [hidden, setHidden] = useState(false)
   const [bubble, setBubble] = useState(true)
+  const [avatar, setAvatar] = useState<'fallback' | 'loading' | 'ready'>('loading')
+  const [fallbackReason, setFallbackReason] = useState('')
   const ringRef = useRef(0)
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
@@ -92,7 +95,7 @@ export function DazaiCompanion() {
   }
 
   return (
-    <div className="dazai-companion" dir="rtl">
+    <div className="dazai-companion" data-avatar={avatar} data-fallback-reason={fallbackReason || undefined} dir="rtl">
       {bubble && line && (
         <div className="dazai-companion-bubble" role="status">
           {line}
@@ -102,7 +105,9 @@ export function DazaiCompanion() {
       <div className="dazai-companion-stage">
         <button
           aria-label="رفيق دزاي"
-          className={`dazai-companion-face is-${mood}`}
+          className={`dazai-companion-face is-${mood}${avatar === 'ready' ? ' has-avatar' : ''}${
+            avatar === 'fallback' ? ' is-fallback' : ''
+          }`}
           onClick={() => {
             ringRef.current = (ringRef.current + 1) % MOOD_RING.length
             say(MOOD_RING[ringRef.current])
@@ -110,7 +115,22 @@ export function DazaiCompanion() {
           title="رفيق دزاي"
           type="button"
         >
-          <img alt="" draggable={false} src={FACES[mood]} />
+          <img
+            alt=""
+            className={`dazai-companion-fallback${avatar === 'ready' ? ' is-hidden' : ''}`}
+            draggable={false}
+            src={FACES[mood]}
+          />
+          {avatar !== 'fallback' && (
+            <DazaiAvatar
+              mood={mood}
+              onFallback={reason => {
+                setFallbackReason(reason)
+                setAvatar('fallback')
+              }}
+              onReady={() => setAvatar('ready')}
+            />
+          )}
         </button>
 
         <button

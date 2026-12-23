@@ -33,13 +33,15 @@ minimumReleaseAge: 20160
 # Exemptions are exact `name@version` entries, one per line with the reason it cannot wait as an
 # inline comment (`- name@1.2.3  # why`). `hermes pm update --pnpm` drops an entry once the lockfile
 # no longer holds that version, so none needs a removal date. pnpm's own
-# minimumReleaseAgeExcludePrune stays off: it would run on every install and rewrite this tracked
+# minimumReleaseAgeExcludePrune stays off — it would run on every install and rewrite this tracked
 # file on users' machines.
 minimumReleaseAgeExclude:
   - pele@1.13.0  # the desktop diagram swap was parity-checked on it (math labels need 1.8.0+)
   - cross-spawn@7.1.2  # GHSA-ghv9-86vm-4v8m (critical) + GHSA-m6qr-m48x-3xhh fixed in 7.1.0, GHSA-w3gc-668g-rf8f in 7.1.1; 7.1.2 fixes 7.1.0's Windows batch-file regression
   - tar@7.5.24  # GHSA-ph3c-p786-j4rp (high, non-finite PAX size); the other tar advisories need 8.x
   - '@nous-research/ui@0.19.2'  # 0.19.1 without the licensed font files (Collapse, Rules, Mondwest, Neuebit); same code
+  - '@ikijs/engine@0.16.0'  # animated Dazai companion avatar runtime (Iki, MIT) — public WebGL2 kit added 2026-12-12
+  - '@ikijs/format@0.15.0'  # Iki model format loader, required by @ikijs/engine 0.16.0
 
 overrides:
   '@electron/osx-sign>isbinaryfile': 5.0.7
