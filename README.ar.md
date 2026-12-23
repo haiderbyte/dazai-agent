@@ -1,6 +1,6 @@
 # دزاي Agent (Dazai Agent)
 
-نسخة خاصة من [Hermes Agent](https://github.com/NousResearch/hermes-agent) (رخصة MIT) مبنية لحساب **haiderbyte**، بهوية «دزاي» وواجهة عربية أولًا. المشروع الأصلي وترخيصه محفوظان كما هما؛ README الأصلي في [README.md](README.md). قائمة الشكر والتراخيص في [CREDITS.md](CREDITS.md).
+نسخة خاصة من [Hermes Agent](https://github.com/NousResearch/hermes-agent) (رخصة MIT) مبنية لحساب **haiderbyte**، بهوية «دزاي» وواجهة عربية أولًا. المشروع الأصلي وترخيصه محفوظان كما هما؛ النظرة العامة في [README.md](README.md)، وقائمة الشكر والتراخيص في [CREDITS.md](CREDITS.md).
 
 ## ما الذي تغيّر؟
 
