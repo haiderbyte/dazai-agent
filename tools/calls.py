@@ -683,6 +683,8 @@ def handle_function_call(
                                validate_deferred_after_revival=_validate_deferred_after_revival.get(),
                                tool_policy_checked=tool_policy_checked, policy_blocks=policy_blocks,
                                approved=approved)
+        if function_name in _DAZAI_V050_EDIT_TOOLS:
+            _dazai_v050_note_edit(function_args, session_id)
         duration_ms = _elapsed_ms(start)
         if policy_blocks:
             return _emit(result, duration_ms=duration_ms, status="blocked", error_type="tool_policy_block",
