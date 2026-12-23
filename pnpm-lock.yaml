@@ -194,6 +194,12 @@ importers:
       '@icons-pack/react-simple-icons':
         specifier: 13.16.0
         version: 13.16.0(react@19.3.1)
+      '@ikijs/engine':
+        specifier: 0.16.0
+        version: 0.16.0
+      '@ikijs/format':
+        specifier: 0.15.0
+        version: 0.15.0
       '@lezer/highlight':
         specifier: 1.2.5
         version: 1.2.5
@@ -1486,6 +1492,12 @@ packages:
     resolution: {integrity: sha512-LOs+OW7CawzA+P6btA2XUQI4vWfAZ17t1b8GoPJjRXCHZN0cVuWJSvMdWjQZzgdgDl/PYJ0NTeGxUwnAmoLpuw==}
     peerDependencies:
       react: ^16.13 || ^17 || ^18 || ^19
+
+  '@ikijs/engine@0.16.0':
+    resolution: {integrity: sha512-vdAFnGnkN3RFQz+hqCzk0M/uHZ4gHY0Qc1w0o+gGRpELSZkEsY1BKqwEgCska76MA1j5wslLTAnXFS6xRq8u5A==}
+
+  '@ikijs/format@0.15.0':
+    resolution: {integrity: sha512-5zx7cmnBy7/6OQ2XC/T6VrCZX71bqmNAU4EK5MSoKZNnZoAPTHonbVK/wygM3QAPv0/cWDhNx/jlM+XpbCmeDw==}
 
   '@isaacs/fs-minipass@4.0.1':
     resolution: {integrity: sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==}
@@ -7708,6 +7720,12 @@ snapshots:
   '@icons-pack/react-simple-icons@13.16.0(react@19.3.1)':
     dependencies:
       react: 19.3.1
+
+  '@ikijs/engine@0.16.0':
+    dependencies:
+      '@ikijs/format': 0.15.0
+
+  '@ikijs/format@0.15.0': {}
 
   '@isaacs/fs-minipass@4.0.1':
     dependencies:
