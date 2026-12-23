@@ -1,0 +1,110 @@
+html[data-dazai-window='approval'],
+html[data-dazai-window='approval'] body,
+html[data-dazai-window='approval'] #root {
+  height: 100%;
+  margin: 0;
+  background: var(--background, #151517);
+  color: var(--foreground, #f2f2f2);
+}
+
+.dazai-approval {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: system-ui, 'Segoe UI', Tahoma, sans-serif;
+  line-height: 1.55;
+}
+
+.dazai-approval header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dazai-approval h1 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.dazai-approval-preset {
+  padding: 3px 10px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 999px;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.dazai-approval-lead {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.dazai-approval-command {
+  margin: 0;
+  padding: 10px 12px;
+  max-height: 110px;
+  overflow: auto;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.dazai-approval-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  opacity: 0.72;
+  word-break: break-all;
+}
+
+.dazai-approval-meta code {
+  direction: ltr;
+}
+
+.dazai-approval-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.dazai-approval-actions button {
+  padding: 8px 12px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.14);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dazai-approval-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dazai-approval-actions button.is-primary {
+  background: rgba(74, 222, 128, 0.22);
+  border-color: #86efac;
+}
+
+.dazai-approval-actions button.is-danger {
+  background: rgba(248, 113, 113, 0.18);
+  border-color: #fca5a5;
+}
+
+.dazai-approval-hint {
+  margin: 0;
+  font-size: 11px;
+  opacity: 0.6;
+}
