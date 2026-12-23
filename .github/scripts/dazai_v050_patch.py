@@ -172,7 +172,7 @@ def patch_calls(changed: list[str]) -> None:
         if CALLS_ANCHOR_POLICY not in text:
             raise RuntimeError("tools/calls.py: policy anchor not found")
         text = text.replace(CALLS_ANCHOR_POLICY, CALLS_INSERT_POLICY, 1)
-    if "_dazai_v050_note_edit(function_args" not in text:
+    if "if function_name in _DAZAI_V050_EDIT_TOOLS:" not in text:
         if CALLS_ANCHOR_EDIT not in text:
             raise RuntimeError("tools/calls.py: edit anchor not found")
         text = text.replace(CALLS_ANCHOR_EDIT, CALLS_INSERT_EDIT, 1)
