@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
-"""Apply the Dazai Desktop defaults and fetch the Dazai artwork.
+"""Apply the Dazai Desktop defaults, assets and 0.4.0 avatar model.
 
 Idempotent: safe to run on every CI job and on a fresh clone. Downloads the
-small JPG/ICO derivatives of the owner's mascot art from the public
+small JPG derivatives of the owner's mascot art from the public
 haiderbyte/desktop-agent repo (same art as mula7azati/agent/*), builds the
-Dazai `.iki` puppet model from that mascot art with `.github/scripts/dazai_model.py`
-(needs Pillow + numpy, installed by the workflow), then patches the desktop
-sources in place:
+Dazai `.iki` puppet model from the committed base art
+(apps/desktop/src/assets/dazai/dazai_base.png) with
+`.github/scripts/dazai_model.py`, then patches the desktop sources in place:
 
-  * apps/desktop/src/assets/dazai/mascot_*.jpg + icon_dazai.jpg
-  * apps/desktop/src/assets/dazai/dazai.iki               (Iki model: Dazai character)
-  * apps/desktop/assets/icon.ico                         (Dazai app icon)
-  * apps/desktop/src/i18n/languages.ts                   (Arabic default)
-  * apps/desktop/package.json                            (Dazai Agent name)
-  * apps/desktop/electron/secret-storage-policy.ts       (DPAPI default on Windows)
-  * apps/desktop/src/entry.ts                            (mount Dazai companion)
+  * apps/desktop/src/assets/dazai/dazai.iki                 (0.4.0 model)
+  * apps/desktop/src/i18n/languages.ts                       (Arabic default)
+  * apps/desktop/package.json                                (Dazai Agent, 0.4.0)
+  * apps/desktop/electron/secret-storage-policy.ts           (DPAPI default)
+  * apps/desktop/src/entry.ts                                (mount companion)
 
 Run from the repository root:  python .github/scripts/dazai_prepare.py
 """
@@ -53,6 +51,8 @@ ENTRY_NEW = (
     "  .catch(showBootFailure)"
 )
 
+MANIFEST_STAMP = "apps/desktop/src/assets/dazai/dazai.manifest.json"
+
 
 def fetch_assets() -> list[str]:
     changed: list[str] = []
@@ -76,12 +76,13 @@ def fetch_assets() -> list[str]:
 
 
 def build_model() -> list[str]:
-    """Build dazai.iki from the mascot art; keep an existing copy on failure."""
+    """Build dazai.iki from the committed base art; keep the existing copy on failure."""
     target = ROOT / MODEL_PATH
     src_dir = ROOT / ASSET_DIR
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import dazai_model  # noqa: PLC0415  (same directory as this script)
+
         layers = dazai_model.build_layers(src_dir)
         model = dazai_model.build_model(layers)
         data = json.dumps(model, separators=(",", ":")).encode("utf-8")
@@ -91,11 +92,26 @@ def build_model() -> list[str]:
     if not data or b'"version"' not in data[:128]:
         print("WARN: built dazai.iki does not look like an Iki model", file=sys.stderr)
         return []
-    if target.exists() and target.read_bytes() == data:
-        return []
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(data)
-    return [MODEL_PATH]
+    changed: list[str] = []
+    if not target.exists() or target.read_bytes() != data:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        changed.append(MODEL_PATH)
+    manifest = {
+        "generator": "dazai_model.py@0.4.0",
+        "parts": len(model["parts"]),
+        "parameters": len(model["parameters"]),
+        "expressions": [e["id"] for e in model["expressions"]],
+        "motions": list(model["motions"]),
+        "loops": list(model["loops"]),
+    }
+    mpath = ROOT / MANIFEST_STAMP
+    mtext = json.dumps(manifest, indent=2) + "\n"
+    if not mpath.exists() or mpath.read_text(encoding="utf-8") != mtext:
+        mpath.parent.mkdir(parents=True, exist_ok=True)
+        mpath.write_text(mtext, encoding="utf-8")
+        changed.append(MANIFEST_STAMP)
+    return changed
 
 
 def patch_text(rel: str, replacements: list[tuple[str, str]]) -> bool:
@@ -125,6 +141,7 @@ def patch_package_json() -> bool:
     for key, value in (
         ("name", "dazai-agent"),
         ("productName", "Dazai Agent"),
+        ("version", "0.4.0"),
         ("description", "Native desktop shell for Dazai Agent."),
     ):
         if data.get(key) != value:
