@@ -1,0 +1,22 @@
+html[data-dazai-window='companion'],
+html[data-dazai-window='companion'] body,
+html[data-dazai-window='companion'] #root {
+  background: transparent !important;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+html[data-dazai-window='companion'] .dazai-companion {
+  position: fixed;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+html[data-dazai-window='companion'] .dazai-companion-bubble {
+  max-width: 240px;
+  text-align: center;
+}
