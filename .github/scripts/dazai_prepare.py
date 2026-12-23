@@ -3,12 +3,13 @@
 
 Idempotent: safe to run on every CI job and on a fresh clone. Downloads the
 small JPG/ICO derivatives of the owner's mascot art from the public
-haiderbyte/desktop-agent repo (same art as mula7azati/agent/*), downloads the
-MIT-licensed Iki sample model used by the animated companion (pinned to a
-commit of zeikar/iki), then patches the desktop sources in place:
+haiderbyte/desktop-agent repo (same art as mula7azati/agent/*), builds the
+Dazai `.iki` puppet model from that mascot art with `.github/scripts/dazai_model.py`
+(needs Pillow + numpy, installed by the workflow), then patches the desktop
+sources in place:
 
   * apps/desktop/src/assets/dazai/mascot_*.jpg + icon_dazai.jpg
-  * apps/desktop/src/assets/dazai/dazai.iki               (Iki model: Stella sample)
+  * apps/desktop/src/assets/dazai/dazai.iki               (Iki model: Dazai character)
   * apps/desktop/assets/icon.ico                         (Dazai app icon)
   * apps/desktop/src/i18n/languages.ts                   (Arabic default)
   * apps/desktop/package.json                            (Dazai Agent name)
@@ -28,13 +29,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RAW = "https://raw.githubusercontent.com/haiderbyte/desktop-agent/main/assets/"
 
-# Iki sample model (MIT, © Zeikar — https://github.com/zeikar/iki), pinned to a
-# commit so every build embeds the same character. Credits in CREDITS.md.
-MODEL_URL = (
-    "https://raw.githubusercontent.com/zeikar/iki/"
-    "1868b86e7937707c4daf24e3e67ca1295ef4e730/examples/playground/public/stella.iki"
-)
 MODEL_PATH = "apps/desktop/src/assets/dazai/dazai.iki"
+ASSET_DIR = "apps/desktop/src/assets/dazai"
 
 # remote name -> local path
 ASSETS = {
@@ -79,17 +75,21 @@ def fetch_assets() -> list[str]:
     return changed
 
 
-def fetch_model() -> list[str]:
-    """Download the pinned Iki model once; keep an existing copy if the fetch fails."""
+def build_model() -> list[str]:
+    """Build dazai.iki from the mascot art; keep an existing copy on failure."""
     target = ROOT / MODEL_PATH
+    src_dir = ROOT / ASSET_DIR
     try:
-        with urllib.request.urlopen(MODEL_URL, timeout=180) as response:
-            data = response.read()
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import dazai_model  # noqa: PLC0415  (same directory as this script)
+        layers = dazai_model.build_layers(src_dir)
+        model = dazai_model.build_model(layers)
+        data = json.dumps(model, separators=(",", ":")).encode("utf-8")
     except Exception as exc:
-        print(f"WARN: could not download dazai.iki: {exc}", file=sys.stderr)
+        print(f"WARN: could not build dazai.iki: {exc}", file=sys.stderr)
         return []
     if not data or b'"version"' not in data[:128]:
-        print("WARN: downloaded dazai.iki does not look like an Iki model", file=sys.stderr)
+        print("WARN: built dazai.iki does not look like an Iki model", file=sys.stderr)
         return []
     if target.exists() and target.read_bytes() == data:
         return []
@@ -136,7 +136,8 @@ def patch_package_json() -> bool:
 
 
 def main() -> int:
-    changed = fetch_assets() + fetch_model()
+    changed = fetch_assets()
+    changed = changed + build_model()
     if patch_text(
         "apps/desktop/src/i18n/languages.ts",
         [("export const DEFAULT_LOCALE: BundledLocale = 'en'", "export const DEFAULT_LOCALE: BundledLocale = 'ar'")],
