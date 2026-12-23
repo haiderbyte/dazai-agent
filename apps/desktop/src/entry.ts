@@ -9,4 +9,6 @@ import { bootRenderer } from './lib/ui-preferences/boot'
 void bootRenderer(() => import('./main'))
   .then(() => import('./dazai-companion/install'))
   .then(mod => mod.installDazaiCompanion())
+  .then(() => import('./dazai-v050/install'))
+  .then(mod => mod.installDazaiV050())
   .catch(showBootFailure)
