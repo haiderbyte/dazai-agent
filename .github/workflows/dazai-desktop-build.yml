@@ -5,10 +5,7 @@ on:
     branches: [main]
     paths:
       - 'apps/desktop/**'
-      - '.github/scripts/dazai_prepare.py'
-      - '.github/scripts/dazai_model.py'
-      - '.github/scripts/dazai_rebrand.py'
-      - '.github/scripts/dazai_v02_patch.py'
+      - '.github/scripts/dazai_*.py'
       - 'tests/check_no_hermes.py'
       - 'tests/test_dazai_policy.py'
       - 'pnpm-workspace.yaml'
@@ -41,7 +38,7 @@ jobs:
           pnpm --version
       - name: Install image deps for the avatar model
         run: python -m pip install --quiet --disable-pip-version-check numpy pillow
-      - name: Prepare (0.4.0 head-only Dazai avatar model, assets, defaults)
+      - name: Prepare (0.4.1 reference-art Dazai avatar model, assets, defaults)
         run: |
           set -e
           python .github/scripts/dazai_prepare.py
@@ -61,7 +58,7 @@ jobs:
           git config user.email "dazai-bot@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Apply Dazai Agent 0.4.0: head-only Dazai avatar model, rebrand leftovers, lockfile [skip ci]"
+            git commit -m "Apply Dazai Agent 0.4.1: reference-art Dazai avatar model, rebrand leftovers, lockfile [skip ci]"
             git push
           fi
 
