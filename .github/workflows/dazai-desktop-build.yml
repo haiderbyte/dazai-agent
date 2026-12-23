@@ -65,6 +65,7 @@ jobs:
         working-directory: apps/desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          NODE_OPTIONS: '--max-old-space-size=8192'
         run: pnpm exec electron-builder --win --dir --publish never
       - name: Archive build
         shell: pwsh
