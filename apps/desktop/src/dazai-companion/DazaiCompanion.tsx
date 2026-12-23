@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
 
 import angry from '../assets/dazai/mascot_angry.jpg'
 import cry from '../assets/dazai/mascot_cry.jpg'
@@ -15,43 +16,92 @@ export type { DazaiMood } from './DazaiAvatar'
 const FACES: Record<DazaiMood, string> = { angry, cry, happy, laugh, sad, surprised, think }
 
 const LINES: Record<DazaiMood, string[]> = {
-  angry: ['لا تعصب عليّ', 'وش سويت أنا؟', 'أوكي أوكي بهدوء'],
-  cry: ['آه… خلاص', 'ليش كذا؟', 'ما توقعت'],
+  angry: ['لا تعصّب عليّ', 'وش سويت أنا؟', 'أوكي أوكي بهدوء'],
+  cry: ['آه… خلاااص', 'ليش كذا؟', 'ما توقعت'],
   happy: ['أنا هنا لو تبغى شي', 'وش ناوي تسوي؟', 'خلّنا ننجز حاجة'],
-  laugh: ['ههه حلوة', 'الله يسعدك', 'هذي عجبتني'],
+  laugh: ['هههه حلوة', 'الله يسعدك', 'هذي عجبتني'],
   sad: ['أوكي…', 'خلّها على الله', 'مالها إلا الصبر'],
-  surprised: ['واو!', 'كذا مرة وحدة؟', 'ما توقعت هذا'],
-  think: ['أفكر…', 'لحظة أشوف', 'دعني أراجع']
+  surprised: ['واو!', 'كرا مرة وحدة؟', 'ما توقعت هذي'],
+  think: ['أفكر…', 'محاولة أشوف', 'دعني أراجع']
 }
 
 const MOOD_RING: DazaiMood[] = ['happy', 'think', 'surprised', 'laugh', 'happy']
+
+// A line pops up, stays readable for a few seconds, then fades away. A new
+// line replaces the old one and resets the timer; nothing stays on screen.
+const BUBBLE_VISIBLE_MS = 4500
+const BUBBLE_FADE_MS = 350
 
 function pickMood(raw: unknown): DazaiMood | null {
   return typeof raw === 'string' && raw in FACES ? (raw as DazaiMood) : null
 }
 
-/** «رفيق دزاي»: a small floating mascot panel in the main window. */
-export function DazaiCompanion() {
+export interface DazaiCompanionProps {
+  /** True inside the small round companion window: no chip, no hide button. */
+  compact?: boolean
+  /** When set, speech goes to the external bubble window instead of the DOM. */
+  onSpeak?: (text: string) => void
+  /** When set, dragging the face moves the companion window by the delta. */
+  onDragBy?: (dx: number, dy: number) => void
+}
+
+/** «رفيق دزاي»: a small floating mascot — round face, thin mint ring. */
+export function DazaiCompanion({ compact = false, onSpeak, onDragBy }: DazaiCompanionProps = {}) {
   const [mood, setMood] = useState<DazaiMood>('happy')
-  const [line, setLine] = useState<string>('')
+  const [line, setLine] = useState('')
   const [hidden, setHidden] = useState(false)
-  const [bubble, setBubble] = useState(true)
-  const [avatar, setAvatar] = useState<'fallback' | 'loading' | 'ready'>('loading')
+  const [bubble, setBubble] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const [avatar, setAvatar] = useState<'failure' | 'loading' | 'ready'>('loading')
   const [fallbackReason, setFallbackReason] = useState('')
   const ringRef = useRef(0)
-  const bubbleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const timers = useRef<Array<ReturnType<typeof setTimeout>>>([])
+  const speakRef = useRef(onSpeak)
+  const dragRef = useRef<{ moved: boolean; x: number; y: number } | null>(null)
+  const suppressClickRef = useRef(false)
 
-  const say = useCallback((next: DazaiMood, text?: string) => {
-    setMood(next)
-    const pool = LINES[next]
-    setLine(text ?? pool[Math.floor(Math.random() * pool.length)])
-    setBubble(true)
-    clearTimeout(bubbleTimer.current)
+  speakRef.current = onSpeak
 
-    if (!text) {
-      bubbleTimer.current = setTimeout(() => setBubble(false), 7000)
+  const clearTimers = useCallback(() => {
+    for (const timer of timers.current) {
+      clearTimeout(timer)
     }
+    timers.current = []
   }, [])
+
+  const showBubble = useCallback(
+    (text: string) => {
+      const external = speakRef.current
+
+      if (external) {
+        external(text)
+
+        return
+      }
+
+      clearTimers()
+      setLine(text)
+      setBubble(true)
+      setLeaving(false)
+      timers.current.push(setTimeout(() => setLeaving(true), BUBBLE_VISIBLE_MS))
+      timers.current.push(
+        setTimeout(() => {
+          setBubble(false)
+          setLeaving(false)
+        }, BUBBLE_VISIBLE_MS + BUBBLE_FADE_MS)
+      )
+    },
+    [clearTimers]
+  )
+
+  const say = useCallback(
+    (next: DazaiMood, text?: string) => {
+      setMood(next)
+      const pool = LINES[next]
+      showBubble(text ?? pool[Math.floor(Math.random() * pool.length)])
+    },
+    [showBubble]
+  )
 
   // Other app code can drive the mood: window.dispatchEvent(new CustomEvent('dazai-mood', { detail: 'think' }))
   useEffect(() => {
@@ -67,9 +117,9 @@ export function DazaiCompanion() {
 
     return () => {
       window.removeEventListener('dazai-mood', onMood)
-      clearTimeout(bubbleTimer.current)
+      clearTimers()
     }
-  }, [say])
+  }, [say, clearTimers])
 
   // Gentle idle drift so the companion feels alive.
   useEffect(() => {
@@ -81,7 +131,54 @@ export function DazaiCompanion() {
     return () => clearInterval(timer)
   }, [])
 
-  if (hidden) {
+  const cycleMood = () => {
+    ringRef.current = (ringRef.current + 1) % MOOD_RING.length
+    say(MOOD_RING[ringRef.current])
+  }
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (!onDragBy) {
+      return
+    }
+
+    dragRef.current = { moved: false, x: event.clientX, y: event.clientY }
+  }
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current
+
+    if (!drag || !onDragBy) {
+      return
+    }
+
+    const dx = event.clientX - drag.x
+    const dy = event.clientY - drag.y
+
+    if (!dx && !dy) {
+      return
+    }
+
+    if (Math.abs(dx) + Math.abs(dy) > 3) {
+      drag.moved = true
+    }
+
+    drag.x = event.clientX
+    drag.y = event.clientY
+    onDragBy(dx, dy)
+  }
+
+  const onPointerUp = () => {
+    if (dragRef.current?.moved) {
+      suppressClickRef.current = true
+      setTimeout(() => {
+        suppressClickRef.current = false
+      }, 0)
+    }
+
+    dragRef.current = null
+  }
+
+  if (hidden && !compact) {
     return (
       <button
         aria-label="إظهار رفيق دزاي"
@@ -95,9 +192,14 @@ export function DazaiCompanion() {
   }
 
   return (
-    <div className="dazai-companion" data-avatar={avatar} data-fallback-reason={fallbackReason || undefined} dir="rtl">
-      {bubble && line && (
-        <div className="dazai-companion-bubble" role="status">
+    <div
+      className={compact ? 'dazai-companion is-compact' : 'dazai-companion'}
+      data-avatar={avatar}
+      data-fallback-reason={fallbackReason || undefined}
+      dir="rtl"
+    >
+      {bubble && line && !onSpeak && (
+        <div className={leaving ? 'dazai-companion-bubble is-leaving' : 'dazai-companion-bubble'} role="status">
           {line}
         </div>
       )}
@@ -109,9 +211,16 @@ export function DazaiCompanion() {
             avatar === 'fallback' ? ' is-fallback' : ''
           }`}
           onClick={() => {
-            ringRef.current = (ringRef.current + 1) % MOOD_RING.length
-            say(MOOD_RING[ringRef.current])
+            if (suppressClickRef.current) {
+              return
+            }
+
+            cycleMood()
           }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
           title="رفيق دزاي"
           type="button"
         >
@@ -133,14 +242,16 @@ export function DazaiCompanion() {
           )}
         </button>
 
-        <button
-          aria-label="إخفاء رفيق دزاي"
-          className="dazai-companion-hide"
-          onClick={() => setHidden(true)}
-          type="button"
-        >
-          ×
-        </button>
+        {!compact && (
+          <button
+            aria-label="إخفاء رفيق دزاي"
+            className="dazai-companion-hide"
+            onClick={() => setHidden(true)}
+            type="button"
+          >
+            ×
+          </button>
+        )}
       </div>
     </div>
   )

@@ -38,9 +38,10 @@ jobs:
           pnpm --version
       - name: Install image deps for the avatar model
         run: python -m pip install --quiet --disable-pip-version-check numpy pillow
-      - name: Prepare (0.4.1 reference-art Dazai avatar model, assets, defaults)
+      - name: Prepare (0.4.2 round companion, fading bubble, Find Skills skill, avatar model)
         run: |
           set -e
+          python .github/scripts/dazai_v042_patch.py
           python .github/scripts/dazai_prepare.py
           python .github/scripts/dazai_rebrand.py
           if [ ! -f .dazai-rebranded ]; then
@@ -58,7 +59,7 @@ jobs:
           git config user.email "dazai-bot@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Apply Dazai Agent 0.4.1: reference-art Dazai avatar model, rebrand leftovers, lockfile [skip ci]"
+            git commit -m "Apply Dazai Agent 0.4.2: round companion, fading speech bubble, Find Skills skill, lockfile [skip ci]"
             git push
           fi
 

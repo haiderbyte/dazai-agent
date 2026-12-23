@@ -1,0 +1,40 @@
+/* The companion's speech bubble window: transparent, non-interactive, fades in
+   and out, forgotten as soon as the line has faded. */
+html[data-dazai-window='bubble'],
+html[data-dazai-window='bubble'] body,
+html[data-dazai-window='bubble'] #root {
+  background: transparent !important;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.dazai-bubble {
+  box-sizing: border-box;
+  margin: 8px 10px;
+  padding: 8px 12px;
+  border: 1px solid rgba(123, 227, 195, 0.55);
+  border-radius: 14px;
+  background: rgba(22, 24, 28, 0.94);
+  color: #f4f7f5;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.dazai-bubble.is-leaving {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dazai-bubble {
+    transition: none;
+  }
+}
