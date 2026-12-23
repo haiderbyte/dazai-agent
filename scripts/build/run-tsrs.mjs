@@ -7,7 +7,7 @@
  * example Android ARM64 / Termux).
  *
  * A `--noEmit` check is incremental (`withIncremental`): the checker keeps its build info under
- * node_modules/.cache/hermes-tsbuildinfo and re-checks only what changed since the last run, so
+ * node_modules/.cache/dazai-tsbuildinfo and re-checks only what changed since the last run, so
  * a CI cache of that directory (js-tests.yml) carries the work across runs too.
  */
 
@@ -112,20 +112,20 @@ export function resolveTypechecker({
  * build-info file per checkout directory and argument list. The checker hashes every input file
  * into that file, so a stale or foreign one only costs a full check, never a wrong verdict.
  * Unchanged: a `--build` run (its tsconfig names its own), an explicit incremental setting,
- * `HERMES_TS_INCREMENTAL=0`, and a checkout whose node_modules is a link into another one (a
+ * `DAZAI_TS_INCREMENTAL=0`, and a checkout whose node_modules is a link into another one (a
  * pre-push snapshot), which would write into the other checkout's cache.
  */
 export function withIncremental(args, { cwd = process.cwd(), env = process.env, repo = REPO_FALLBACK } = {}) {
   const own = args.some(arg => ['-b', '--build', '--incremental', '--tsBuildInfoFile'].includes(arg))
   const modules = path.join(repo, 'node_modules')
-  if (env.HERMES_TS_INCREMENTAL === '0' || own || !args.includes('--noEmit') || !existsSync(modules)) {
+  if (env.DAZAI_TS_INCREMENTAL === '0' || own || !args.includes('--noEmit') || !existsSync(modules)) {
     return args
   }
   if (lstatSync(modules).isSymbolicLink()) {
     return args
   }
   const key = createHash('sha256').update([path.resolve(cwd), ...args].join('\0')).digest('hex').slice(0, 16)
-  const file = path.join(modules, '.cache', 'hermes-tsbuildinfo', `${key}.tsbuildinfo`)
+  const file = path.join(modules, '.cache', 'dazai-tsbuildinfo', `${key}.tsbuildinfo`)
   return [...args, '--incremental', '--tsBuildInfoFile', file]
 }
 
