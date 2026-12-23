@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Dazai rebrand (0.3.2+, fixed in 0.4.0): take Hermes out of every app surface.
+"""Dazai rebrand (0.3.2+, fixed in 0.4.2): take Hermes out of every app surface.
 
 Idempotent CI-time pass. Earlier versions skipped any directory named
 ``build`` or ``artifacts`` everywhere, which left ``@/hermes`` imports inside
 ``apps/desktop/src/app/artifacts`` and the root ``scripts/build`` untouched and
-broke the renderer build. 0.4.0 skips only real dependency/output folders
+broke the renderer build. 0.4.2 skips only real dependency/output folders
 anywhere plus the generated desktop output folders by relative path.
 
 It rewrites source files (UI strings, menus, messages, settings, window
@@ -155,7 +155,7 @@ def rewrite_text() -> list[str]:
     return changed
 
 
-def set_version(version: str = "0.4.0") -> bool:
+def set_version(version: str = "0.4.2") -> bool:
     path = ROOT / "apps/desktop/package.json"
     if not path.exists():
         return False
@@ -170,12 +170,12 @@ def set_version(version: str = "0.4.0") -> bool:
 def main() -> int:
     renamed = rename_paths()
     changed = rewrite_text()
-    versioned = set_version("0.4.0")
+    versioned = set_version("0.4.2")
     marker = ROOT / ".dazai-rebranded"
     if not marker.exists():
-        marker.write_text("Dazai Agent 0.4.0: rebrand applied\n", encoding="utf-8")
+        marker.write_text("Dazai Agent 0.4.2: rebrand applied\n", encoding="utf-8")
     print(f"rebrand: renamed {len(renamed)} paths, rewrote {len(changed)} files"
-          + (", version -> 0.4.0" if versioned else ""))
+          + (", version -> 0.4.2" if versioned else ""))
     for item in renamed:
         print(f"  mv {item}")
     for item in changed[:60]:

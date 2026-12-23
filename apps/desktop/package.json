@@ -2,7 +2,7 @@
   "name": "dazai-agent",
   "productName": "Dazai Agent",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.4.2",
   "description": "Native desktop shell for Dazai Agent.",
   "author": "Nous Research",
   "repository": {
