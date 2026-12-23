@@ -475,7 +475,7 @@ def build_model(layers, atlas_width=448, atlas_scale=0.44):
     return {
         "version": 1,
         "name": "dazai",
-        "generator": {"tool": "dazai_model.py@0.4.1"},
+        "generator": {"tool": "dazai_model.py@0.4.2"},
         "canvas": {"width": W, "height": H},
         "parameters": [
             {"id": pid, "name": name, "min": lo, "max": hi, "default": d}
@@ -612,7 +612,7 @@ def render_preview(layers, out_path, atlas_width, atlas_scale):
         gx, gy = (i % cols) * cell_w, (i // cols) * cell_h
         sheet.paste(cell, (gx, gy))
         draw.rectangle([gx, gy, gx + cell_w - 1, gy + cell_h - 1], outline=(205, 212, 216))
-        draw.text((gx + 16, gy + 12), f"0.4.1 - {preset}", fill=(40, 48, 52))
+        draw.text((gx + 16, gy + 12), f"0.4.2 - {preset}", fill=(40, 48, 52))
     out_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out_path, optimize=True)
     print(f"preview: {out_path} ({sheet.size[0]}x{sheet.size[1]})")

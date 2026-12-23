@@ -57,7 +57,7 @@ export const arCapabilities = {
     tabSkills: 'المهارات',
     tabToolsets: 'مجموعات الأدوات',
     all: 'الكل',
-    searchSkills: 'البحث في المهارات',
+    searchSkills: 'ابحث عن مهارات',
     searchToolsets: 'البحث في مجموعات الأدوات',
     refresh: 'تحديث',
     lock: 'قفل',

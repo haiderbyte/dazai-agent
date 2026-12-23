@@ -1,5 +1,5 @@
 {
-  "generator": "dazai_model.py@0.4.1",
+  "generator": "dazai_model.py@0.4.2",
   "parts": 26,
   "parameters": 34,
   "expressions": [

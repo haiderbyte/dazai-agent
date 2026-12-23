@@ -16,7 +16,7 @@ Dazai Agent تطبيق سطح مكتب ووكيل ذكاء اصطناعي يعم
 
 ## المزايا
 
-- **شخصية أنمي متحركة**: «رفيق دزاي» ترمش وتتنفس وتنظر وتتبع مؤشر الفأرة وتحرّك فمها مع الصوت، في لوحة جانبية ونافذة عائمة فوق البرامج. تعود تلقائيًا لصورة ثابتة إذا لم يتوفر WebGL2، وتحترم تقليل الحركة.
+- **شخصية أنمي متحركة**: «رفيق دزاي» ترمش وتتنفس وتنظر وتتبع مؤشر الفأرة وتحرّك فمها مع الصوت، في لوحة جانبية ونافذة عائمة دائرية صغيرة (140 بكسل بإطار نعناعي رفيع) قابلة للسحب وفوق البرامج دائمًا، مع فقاعة كلام تختفي تلقائيًا بعد ثوانٍ. تعود تلقائيًا لصورة ثابتة إذا لم يتوفر WebGL2، وتحترم تقليل الحركة.
 - **شريط النظام**: أيقونة دزاي وقائمة عربية (فتح، محادثة جديدة، كتم/تشغيل الصوت، الإعدادات، خروج) مع تصغير إلى شريط النظام.
 - **اختصارات عامة**: `Ctrl+Alt+Shift+V` لتشغيل/إيقاف إدخال الصوت من أي برنامج، و`Ctrl+Alt+;` لفتح إعدادات رفيق دزاي. الاختصارات قابلة للتعديل وتظهر حالتها.
 - **صفحة الصلاحيات**: مفتاح مستقل لكل صلاحية (أوامر النظام، المتصفح، الكاميرا، الشاشة، الموقع، النطق، السماع)، والصلاحيات الحساسة معطلة افتراضيًا ما عدا النطق.
@@ -24,6 +24,7 @@ Dazai Agent تطبيق سطح مكتب ووكيل ذكاء اصطناعي يعم
 - **موافقة قبل أي أمر**: كل أمر طرفية غير محفوظ يعرض طلب موافقة عربيًا بالأمر ومجلد العمل، مع ثلاثة خيارات: سماح مرة واحدة، سماح دائمًا لهذا الأمر، رفض.
 - **ذاكرة تتعلم**: يحفظ تفضيلاتك وسياقك ويستدعي المحادثات السابقة، ويضغط السياق الطويل تلقائيًا.
 - **مهارات**: إجراءات قابلة لإعادة الاستخدام يبنيها ويحسّنها بعد المهام المعقدة.
+- **ابحث عن مهارات**: مهارة مدمجة تبحث عن مهارة تناسب حاجتك وتعرض معاينتها وتثبّتها في `~/.dazai/skills` بعد موافقتك، مع رسالة عربية واضحة إذا انقطع الإنترنت.
 - **مهام مجدولة**: جدولة باللغة الطبيعية مع تسليم النتيجة على القناة التي تختارها.
 - **تيليجرام وواتساب**: بوابة مراسلة للحديث مع الوكيل من هاتفك ومتابعة المحادثة نفسها.
 - **وكلاء فرعيون**: تشغيل مهام متوازية في جلسات معزولة.
@@ -38,7 +39,7 @@ Dazai Agent تطبيق سطح مكتب ووكيل ذكاء اصطناعي يعم
 2. من قسم **Artifacts** نزّل `DazaiAgent-win-x64.zip` (يتطلب تسجيل دخول GitHub، والـ artifacts تنتهي بعد 90 يومًا).
 3. فكّ الضغط وشغّل `win-unpacked\DazaiAgent.exe`.
 
-الإصدار الحالي 0.3.0. وللتشغيل من الطرفية (CLI) بدل تطبيق سطح المكتب:
+الإصدار الحالي 0.4.2. وللتشغيل من الطرفية (CLI) بدل تطبيق سطح المكتب:
 
 ```powershell
 python scripts\dazai_setup.py
@@ -100,7 +101,7 @@ Dazai Agent is a desktop app and AI agent that runs on your machine, with an Ara
 
 ### Features
 
-- **Animated anime companion**: «رفيق دزاي» blinks, breathes, looks around, follows the mouse pointer, and moves her mouth with speech in a side panel and a floating always-on-top window. Falls back to a static image when WebGL2 is unavailable and respects reduced motion.
+- **Animated anime companion**: «رفيق دزاي» blinks, breathes, looks around, follows the mouse pointer, and moves her mouth with speech in a side panel and a small round floating always-on-top window (140px, thin mint ring, draggable) whose speech bubble fades away after a few seconds. Falls back to a static image when WebGL2 is unavailable and respects reduced motion.
 - **System tray**: Dazai icon with an Arabic menu (open, new chat, mute/unmute, settings, quit) and minimize-to-tray.
 - **Global hotkeys**: `Ctrl+Alt+Shift+V` toggles voice input from any app, `Ctrl+Alt+;` opens companion settings.
 - **Permissions page**: an independent switch per permission (shell, browser, camera, screen, location, speech output, microphone input). Sensitive ones are off by default; speech output is on.
@@ -108,6 +109,7 @@ Dazai Agent is a desktop app and AI agent that runs on your machine, with an Ara
 - **Approval before every command**: any non-allowlisted terminal command opens an Arabic approval prompt with the exact command and folder, offering allow once, always allow this command, or deny.
 - **Memory that learns**: remembers your preferences and context, recalls past conversations, and compresses long context automatically.
 - **Skills**: reusable procedures built and improved after complex tasks.
+- **Find Skills**: a built-in skill that searches for a skill matching your need, previews it, and installs it into `~/.dazai/skills` with your approval, with a clear Arabic message when offline.
 - **Scheduled tasks**: natural-language scheduling with results delivered to the channel you choose.
 - **Telegram and WhatsApp**: a messaging gateway to talk to the agent from your phone and continue the same conversation.
 - **Subagents**: parallel work in isolated sessions.
@@ -122,7 +124,7 @@ The app ships as a portable build with no installer:
 2. Download `DazaiAgent-win-x64.zip` from the **Artifacts** section (requires a GitHub sign-in; artifacts expire after 90 days).
 3. Unzip it and run `win-unpacked\DazaiAgent.exe`.
 
-Current version: 0.3.0. To run the CLI instead of the desktop app:
+Current version: 0.4.2. To run the CLI instead of the desktop app:
 
 ```powershell
 python scripts\dazai_setup.py

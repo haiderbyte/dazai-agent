@@ -348,6 +348,16 @@ contextBridge.exposeInMainWorld('dazaiDesktop', {
     diagnostics: () => ipcRenderer.invoke('dazai:dazai:diagnostics'),
     openSettings: () => ipcRenderer.invoke('dazai:dazai:open-settings'),
     openCompanion: () => ipcRenderer.invoke('dazai:dazai:companion:open'),
+    companionIgnoreMouse: ignore => ipcRenderer.send('dazai:dazai:companion:ignore-mouse', Boolean(ignore)),
+    companionMoveBy: delta => ipcRenderer.send('dazai:dazai:companion:move-by', delta),
+    companionSay: text => ipcRenderer.send('dazai:dazai:companion:say', text),
+    onBubbleText: callback => {
+      const listener = (_event, text) => callback(text)
+      ipcRenderer.on('dazai:dazai:bubble:text', listener)
+
+      return () => ipcRenderer.removeListener('dazai:dazai:bubble:text', listener)
+    },
+    bubbleHidden: () => ipcRenderer.send('dazai:dazai:bubble:hidden'),
     newChat: () => ipcRenderer.invoke('dazai:dazai:new-chat'),
     removeApproval: (list, pattern) => ipcRenderer.invoke('dazai:dazai:approvals:remove', { list, pattern }),
     addApproval: (list, pattern) => ipcRenderer.invoke('dazai:dazai:approvals:add', { list, pattern })

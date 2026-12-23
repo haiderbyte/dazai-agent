@@ -39,8 +39,9 @@ const DESKTOP_MARKER = '.desktop-active'
 const APPROVAL_POLL_MS = 600
 const HEARTBEAT_MS = 10_000
 const APPROVAL_STALE_MS = 10 * 60 * 1000
-const COMPANION_WIDTH = 300
-const COMPANION_HEIGHT = 360
+const COMPANION_SIZE = 140
+const COMPANION_BUBBLE_WIDTH = 280
+const COMPANION_BUBBLE_HEIGHT = 104
 
 export interface DazaiApprovalRequest {
   command: string
@@ -102,6 +103,7 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
   let lastWritten = JSON.stringify(config)
   let tray: Tray | null = null
   let companionWindow: BrowserWindow | null = null
+  let companionBubbleWindow: BrowserWindow | null = null
   let settingsWindow: BrowserWindow | null = null
   let approvalWindow: BrowserWindow | null = null
   let activeApproval: DazaiApprovalRequest | null = null
@@ -226,13 +228,13 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
     }
 
     const display = screen.getPrimaryDisplay().workArea
-    const x = Math.round(display.x + display.width - COMPANION_WIDTH - 24)
-    const y = Math.round(display.y + display.height - COMPANION_HEIGHT - 24)
+    const x = Math.round(display.x + display.width - COMPANION_SIZE - 24)
+    const y = Math.round(display.y + display.height - COMPANION_SIZE - 24)
     const isMac = process.platform === 'darwin'
 
     companionWindow = new BrowserWindow({
-      width: COMPANION_WIDTH,
-      height: COMPANION_HEIGHT,
+      width: COMPANION_SIZE,
+      height: COMPANION_SIZE,
       x,
       y,
       frame: false,
@@ -251,11 +253,102 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
     })
     companionWindow.setAlwaysOnTop(config.companionWindow.alwaysOnTop, isMac ? 'floating' : 'screen-saver')
     companionWindow.setVisibleOnAllWorkspaces(true, isMac ? { visibleOnFullScreen: true } : undefined)
+    companionWindow.setIgnoreMouseEvents(false)
     companionWindow.once('ready-to-show', () => companionWindow?.showInactive())
     companionWindow.on('closed', () => {
       companionWindow = null
+      closeBubbleWindow()
     })
     loadWindow(companionWindow, 'dazai-companion', 'Companion window')
+  }
+
+  function ensureBubbleWindow(): BrowserWindow | null {
+    if (!companionWindow || companionWindow.isDestroyed()) {
+      return null
+    }
+
+    if (companionBubbleWindow && !companionBubbleWindow.isDestroyed()) {
+      return companionBubbleWindow
+    }
+
+    const isMac = process.platform === 'darwin'
+    companionBubbleWindow = new BrowserWindow({
+      width: COMPANION_BUBBLE_WIDTH,
+      height: COMPANION_BUBBLE_HEIGHT,
+      frame: false,
+      transparent: true,
+      resizable: false,
+      minimizable: false,
+      maximizable: false,
+      fullscreenable: false,
+      skipTaskbar: true,
+      hasShadow: false,
+      alwaysOnTop: true,
+      focusable: false,
+      show: false,
+      backgroundColor: '#00000000',
+      webPreferences: { ...baseWebPreferences(), backgroundThrottling: false }
+    })
+    companionBubbleWindow.setAlwaysOnTop(true, isMac ? 'floating' : 'screen-saver')
+    companionBubbleWindow.setVisibleOnAllWorkspaces(true, isMac ? { visibleOnFullScreen: true } : undefined)
+    companionBubbleWindow.setIgnoreMouseEvents(true)
+    companionBubbleWindow.on('closed', () => {
+      companionBubbleWindow = null
+    })
+    loadWindow(companionBubbleWindow, 'dazai-bubble', 'Companion speech bubble')
+
+    return companionBubbleWindow
+  }
+
+  function positionBubbleWindow(): void {
+    if (
+      !companionWindow ||
+      !companionBubbleWindow ||
+      companionWindow.isDestroyed() ||
+      companionBubbleWindow.isDestroyed()
+    ) {
+      return
+    }
+
+    const [cx, cy] = companionWindow.getPosition()
+    const [cw] = companionWindow.getSize()
+    const area = screen.getDisplayNearestPoint({ x: cx + Math.round(cw / 2), y: cy }).workArea
+    const targetX = cx + Math.round((cw - COMPANION_BUBBLE_WIDTH) / 2)
+    const targetY = cy - COMPANION_BUBBLE_HEIGHT - 6
+    const x = Math.min(Math.max(targetX, area.x), area.x + area.width - COMPANION_BUBBLE_WIDTH)
+    const y = Math.min(Math.max(targetY, area.y), area.y + area.height - COMPANION_BUBBLE_HEIGHT)
+    companionBubbleWindow.setPosition(Math.round(x), Math.round(y))
+  }
+
+  function sayInCompanion(text: string): void {
+    if (!config.companionWindow.enabled) {
+      return
+    }
+
+    const bubble = ensureBubbleWindow()
+
+    if (!bubble) {
+      return
+    }
+
+    positionBubbleWindow()
+    const deliver = () => bubble.webContents.send('dazai:dazai:bubble:text', text)
+
+    if (bubble.webContents.isLoading()) {
+      bubble.webContents.once('did-finish-load', deliver)
+    } else {
+      deliver()
+    }
+
+    bubble.showInactive()
+  }
+
+  function closeBubbleWindow(): void {
+    if (companionBubbleWindow && !companionBubbleWindow.isDestroyed()) {
+      companionBubbleWindow.close()
+    }
+
+    companionBubbleWindow = null
   }
 
   function closeCompanionWindow(): void {
@@ -630,6 +723,41 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
 
     return { ok: true }
   })
+  ipcMain.on('dazai:dazai:companion:ignore-mouse', (_event, ignore) => {
+    if (companionWindow && !companionWindow.isDestroyed()) {
+      companionWindow.setIgnoreMouseEvents(Boolean(ignore), { forward: true })
+    }
+  })
+  ipcMain.on('dazai:dazai:companion:move-by', (_event, delta) => {
+    if (!companionWindow || companionWindow.isDestroyed()) {
+      return
+    }
+
+    const record = delta && typeof delta === 'object' ? (delta as Record<string, unknown>) : {}
+    const dx = typeof record.dx === 'number' ? Math.round(record.dx) : 0
+    const dy = typeof record.dy === 'number' ? Math.round(record.dy) : 0
+
+    if (!dx && !dy) {
+      return
+    }
+
+    const [x, y] = companionWindow.getPosition()
+    companionWindow.setPosition(x + dx, y + dy)
+
+    if (companionBubbleWindow && !companionBubbleWindow.isDestroyed() && companionBubbleWindow.isVisible()) {
+      positionBubbleWindow()
+    }
+  })
+  ipcMain.on('dazai:dazai:companion:say', (_event, text) => {
+    if (typeof text === 'string' && text.trim()) {
+      sayInCompanion(text.trim())
+    }
+  })
+  ipcMain.on('dazai:dazai:bubble:hidden', () => {
+    if (companionBubbleWindow && !companionBubbleWindow.isDestroyed()) {
+      companionBubbleWindow.hide()
+    }
+  })
   ipcMain.handle('dazai:dazai:new-chat', () => {
     sendAction('new-chat', true)
 
@@ -758,6 +886,7 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
       destroyTray()
       closeApprovalWindow()
       closeCompanionWindow()
+      closeBubbleWindow()
 
       if (settingsWindow && !settingsWindow.isDestroyed()) {
         settingsWindow.close()

@@ -5,7 +5,7 @@ import { installDazaiHotkeyBridge } from './hotkeys'
 import { installDazaiSpeechBridge } from './speech-bridge'
 
 const ROOT_ID = 'dazai-companion-root'
-const AUX_WINDOWS = new Set(['dazai-approval', 'dazai-companion', 'dazai-settings'])
+const AUX_WINDOWS = new Set(['dazai-approval', 'dazai-bubble', 'dazai-companion', 'dazai-settings'])
 
 function currentWindowKind(): string | null {
   if (typeof window === 'undefined') {

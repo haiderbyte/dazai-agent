@@ -127,6 +127,8 @@ if (winParam === 'overlay') {
   void import('./app/quick-entry/quick-entry-root').then(({ mountQuickEntry }) => mountQuickEntry())
 } else if (winParam === 'wake') {
   void import('./app/wake-indicator/wake-indicator-root').then(({ mountWakeIndicator }) => mountWakeIndicator())
+} else if (winParam === 'dazai-bubble') {
+  void import('./app/dazai-companion/bubble-root').then(({ mountDazaiBubbleWindow }) => mountDazaiBubbleWindow())
 } else if (winParam === 'dazai-companion') {
   void import('./app/dazai-companion/companion-root').then(({ mountDazaiCompanionWindow }) => mountDazaiCompanionWindow())
 } else if (winParam === 'dazai-settings') {
