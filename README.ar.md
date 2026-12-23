@@ -63,6 +63,19 @@
 - `apps/desktop/src/dazai-companion/hotkeys.ts` — استقبال أوامر الاختصارات في النافذة الرئيسية.
 - `dazai_policy.py` — بوابة الصلاحيات وصندوق الحماية وجسر الموافقة في الخلفية (بايثون قياسي فقط)، مربوط في `tools/calls.py` عند مدخل `handle_function_call`.
 
+
+## 0.5.0 — أفكار من jcode (MIT)
+
+خمس إضافات على نمط jcode (jcode.sh، رخصة MIT)، عربية أولًا:
+
+- **وكلاء متوازيون**: الوكيل يشغّل وكلاء فرعيين في الخلفية (حتى 4 معًا) لكل واحد سياق مصغّر وقائمة أدوات مسموحة ومهلة، يبلّغون عن التقدّم ويرجعون النتيجة للمحادثة، ولوحة «الوكلاء» تعرض حالة كل واحد: يعمل / خلّص / فشل، مع نتيجته.
+- **جلسات خفيفة**: تعريفات الأدوات الكثيرة تبقى مؤجلة وتُحمَّل عند الطلب عبر `load_tools`، والملفات الكبيرة من السياق تُقرأ عند الحاجة فقط؛ لوحة الجلسات تعرض العدد والحالة.
+- **مهام بثقة متدرجة**: كل مهمة تحمل مستوى ثقة: تخميني / محتمل / متحقق جزئيًا / مؤكد، وإذا قفزت الثقة إلى «مؤكد» بلا المرور بـ«متحقق جزئيًا» يطلب المحرك فحصًا إضافيًا قبل الإغلاق، والشريحة تظهر بالعربية في واجهة المهام.
+- **أهداف قابلة للتسلّق**: الهدف العام يُقيَّم؛ إذا ما كان قابلًا للقياس يقترح المحرك هدفًا محددًا مع فحص (أمر أو اختبار أو مقياس) ويتابع التقدّم (الحالي/الأفضل/عدد الخطوات).
+- **فحص ذاتي قبل الإغلاق**: إذا عدّل الوكيل ملفات في المشروع يشغّل اختبارات المشروع إن وُجدت ويذكر نتيجتها في الجواب.
+
+الأدوات الجديدة: `spawn_subagent`، `list_subagents`، `agent_result`، `load_tools`، `sessions_status`، `todo_add`، `todo_confidence`، `todo_complete`، `todo_confirm`، `goal_set`، `goal_progress`، `selfcheck`، `finish_answer` — مربوطة في `tools/calls.py`، والتنفيذ في `dazai_agent/v050/` واللوحة في `apps/desktop/src/dazai-v050/`.
+
 ## التشغيل على ويندوز
 
 ```powershell
@@ -79,13 +92,14 @@ pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-أو استخدم ملف `DazaiAgent-win-x64.zip` من GitHub Actions (workflow «Dazai Desktop (Windows)»)، وفكّه وشغّل `DazaiAgent.exe` (محمول بلا تثبيت، الإصدار 0.3.0).
+أو استخدم ملف `DazaiAgent-win-x64.zip` من GitHub Actions (workflow «Dazai Desktop (Windows)»)، وفكّه وشغّل `DazaiAgent.exe` (محمول بلا تثبيت، الإصدار 0.5.0).
 
 ## الاختبارات
 
 ```bash
 PYTHONPATH=. python tests/test_dazai_bridge.py
 python tests/test_dazai_policy.py
+python tests/test_dazai_v050.py
 cd apps/desktop && pnpm vitest run electron/dazai-guardbox.test.ts electron/dazai-hotkeys.test.ts electron/dazai-companion-config.test.ts
 ```
 

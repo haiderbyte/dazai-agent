@@ -16,6 +16,12 @@ Dazai Agent تطبيق سطح مكتب ووكيل ذكاء اصطناعي يعم
 
 ## المزايا
 
+- **وكلاء متوازيون**: حتى 4 وكلاء في الخلفية بسياق مصغّر وقائمة أدوات ومهلة، ولوحة «الوكلاء» بحالات يعمل / خلّص / فشل.
+- **جلسات خفيفة**: أدوات مؤجلة عبر `load_tools` وسياق يُقرأ عند الحاجة.
+- **مهام بثقة متدرجة**: تخميني / محتمل / متحقق جزئيًا / مؤكد، وفحص إضافي عند القفز إلى «مؤكد».
+- **أهداف قابلة للتسلّق**: هدف قابل للقياس مع فحص وتتبع للتقدّم.
+- **فحص ذاتي**: تشغيل اختبارات المشروع بعد تعديل الملفات وذكر النتيجة.
+
 - **شخصية أنمي متحركة**: «رفيق دزاي» ترمش وتتنفس وتنظر وتتبع مؤشر الفأرة وتحرّك فمها مع الصوت، في لوحة جانبية ونافذة عائمة دائرية صغيرة (140 بكسل بإطار نعناعي رفيع) قابلة للسحب وفوق البرامج دائمًا، مع فقاعة كلام تختفي تلقائيًا بعد ثوانٍ. تعود تلقائيًا لصورة ثابتة إذا لم يتوفر WebGL2، وتحترم تقليل الحركة.
 - **شريط النظام**: أيقونة دزاي وقائمة عربية (فتح، محادثة جديدة، كتم/تشغيل الصوت، الإعدادات، خروج) مع تصغير إلى شريط النظام.
 - **اختصارات عامة**: `Ctrl+Alt+Shift+V` لتشغيل/إيقاف إدخال الصوت من أي برنامج، و`Ctrl+Alt+;` لفتح إعدادات رفيق دزاي. الاختصارات قابلة للتعديل وتظهر حالتها.
@@ -39,7 +45,7 @@ Dazai Agent تطبيق سطح مكتب ووكيل ذكاء اصطناعي يعم
 2. من قسم **Artifacts** نزّل `DazaiAgent-win-x64.zip` (يتطلب تسجيل دخول GitHub، والـ artifacts تنتهي بعد 90 يومًا).
 3. فكّ الضغط وشغّل `win-unpacked\DazaiAgent.exe`.
 
-الإصدار الحالي 0.4.2. وللتشغيل من الطرفية (CLI) بدل تطبيق سطح المكتب:
+الإصدار الحالي 0.5.0. وللتشغيل من الطرفية (CLI) بدل تطبيق سطح المكتب:
 
 ```powershell
 python scripts\dazai_setup.py
@@ -116,6 +122,15 @@ Dazai Agent is a desktop app and AI agent that runs on your machine, with an Ara
 - **MCP**: connect MCP servers to extend the toolset.
 - **Many providers**: Nous Portal, OpenRouter, OpenAI, Anthropic, Gemini, Bedrock, xAI, DeepSeek, and more, plus the free keyless «dazai» provider through a Cloudflare Worker. The Hermes provider list and its `auto` default are unchanged; «dazai» is an additional option.
 
+
+### Dazai 0.5 orchestration (ideas from jcode, MIT)
+
+- **Parallel sub-agents**: up to 4 background workers, each with a mini-context, a tool whitelist, a timeout and progress updates; the «الوكلاء» panel shows each one as يعمل / خلّص / فشل with its result.
+- **Lightweight sessions**: rare tool definitions stay deferred behind `load_tools`, big context files load on demand, and the panel shows session count and status.
+- **Confidence-stepped todos**: every task carries تخميني / محتمل / متحقق جزئيًا / مؤكد; a jump straight to «مؤكد» asks for one extra self-check before it closes.
+- **Hill-climbable goals**: open-ended goals are checked for measurability; when they are not, the agent proposes a concrete objective with a check (command, test or metric) and tracks progress.
+- **Self-check pass**: before finalizing an answer after file edits, the project's tests run when present and their result is reported.
+
 ### Install on Windows
 
 The app ships as a portable build with no installer:
@@ -124,7 +139,7 @@ The app ships as a portable build with no installer:
 2. Download `DazaiAgent-win-x64.zip` from the **Artifacts** section (requires a GitHub sign-in; artifacts expire after 90 days).
 3. Unzip it and run `win-unpacked\DazaiAgent.exe`.
 
-Current version: 0.4.2. To run the CLI instead of the desktop app:
+Current version: 0.5.0. To run the CLI instead of the desktop app:
 
 ```powershell
 python scripts\dazai_setup.py

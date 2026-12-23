@@ -323,8 +323,8 @@ def patch_arabic_label(changed: list[str]) -> None:
 
 
 def patch_readme(changed: list[str]) -> None:
-    replace_once(README, "الإصدار الحالي 0.3.0.", "الإصدار الحالي 0.4.2.", changed)
-    replace_once(README, "Current version: 0.3.0.", "Current version: 0.4.2.", changed)
+    replace_once(README, "الإصدار الحالي 0.3.0.", "الإصدار الحالي 0.5.0.", changed)
+    replace_once(README, "Current version: 0.3.0.", "Current version: 0.5.0.", changed)
     replace_once(
         README,
         "- **مهارات**: إجراءات قابلة لإعادة الاستخدام يبنيها ويحسّنها بعد المهام المعقدة.\n",

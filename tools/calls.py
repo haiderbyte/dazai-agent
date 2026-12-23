@@ -510,6 +510,46 @@ def _dazai_policy_refusal(function_name: str, function_args: dict[str, Any]) -> 
         return None
 
 
+_DAZAI_V050_TOOL_NAMES = {
+    "spawn_subagent",
+    "list_subagents",
+    "agent_result",
+    "load_tools",
+    "sessions_status",
+    "todo_add",
+    "todo_confidence",
+    "todo_complete",
+    "todo_confirm",
+    "goal_set",
+    "goal_progress",
+    "selfcheck",
+    "finish_answer",
+    "runtime_status",
+}
+_DAZAI_V050_EDIT_TOOLS = {"write_file", "patch", "edit_file", "apply_patch", "create_file"}
+
+
+def _dazai_v050_tool_call(function_name: str, function_args: dict[str, Any], ids: CallIds,
+                          session_id: Optional[str]) -> str:
+    """Dazai 0.5 orchestration tools: sub-agents, lazy tools, todos, goals, self-check (fail-open)."""
+    try:
+        from dazai_agent.v050 import runtime as v050
+
+        return v050.handle_tool_call(function_name, function_args, session_id=session_id or ids.session_id)
+    except Exception as exc:
+        logger.debug("dazai 0.5 tool failed: %s", exc)
+        return tool_error(f"أداة Dazai 0.5 تعذّرت: {exc}")
+
+
+def _dazai_v050_note_edit(function_args: dict[str, Any], session_id: Optional[str] = None) -> None:
+    try:
+        from dazai_agent.v050 import runtime as v050
+
+        v050.note_file_edit(function_args, session_id=session_id)
+    except Exception as exc:
+        logger.debug("dazai 0.5 edit note failed: %s", exc)
+
+
 def handle_function_call(
     function_name: str, function_args: dict[str, Any], task_id: Optional[str] = None,
     tool_call_id: Optional[str] = None, session_id: Optional[str] = None, turn_id: Optional[str] = None,
@@ -551,6 +591,12 @@ def handle_function_call(
 
     if refusal := _dazai_policy_refusal(function_name, function_args):
         return _emit(tool_error(refusal), status="blocked", error_type="dazai_policy", error_message=refusal)
+
+    if function_name in _DAZAI_V050_TOOL_NAMES:
+        return _emit(
+            _dazai_v050_tool_call(function_name, function_args, ids, session_id),
+            duration_ms=_elapsed_ms(start),
+        )
 
     # Tool Search bridge: tool_search / tool_describe are catalog reads handled
     # inline; tool_call is unwrapped so every downstream hook (pre/post, edit
