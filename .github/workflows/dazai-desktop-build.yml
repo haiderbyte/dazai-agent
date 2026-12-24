@@ -10,7 +10,10 @@ on:
       - 'tests/check_no_hermes.py'
       - 'tests/test_dazai_policy.py'
       - 'tests/test_dazai_v050.py'
+      - 'tests/test_dazai_v051.py'
       - 'dazai_agent/v050/**'
+      - 'run_agent.py'
+      - 'agent/conversation_loop.py'
       - 'pnpm-workspace.yaml'
       - 'dazai_policy.py'
       - 'tools/calls.py'
@@ -41,7 +44,7 @@ jobs:
           pnpm --version
       - name: Install image deps for the avatar model
         run: python -m pip install --quiet --disable-pip-version-check numpy pillow
-      - name: Prepare (0.5.0 orchestration, round companion, fading bubble, Find Skills skill, avatar model)
+      - name: Prepare (0.5.1 engine wiring, 0.5.0 orchestration, round companion, avatar model)
         run: |
           set -e
           python .github/scripts/dazai_v042_patch.py
@@ -52,12 +55,15 @@ jobs:
             python .github/scripts/dazai_v02_patch.py
           fi
           python .github/scripts/dazai_v050_patch.py
+          python .github/scripts/dazai_v051_patch.py
       - name: Check the old brand is gone from app texts
         run: python tests/check_no_hermes.py
       - name: Test Dazai policy module
         run: python tests/test_dazai_policy.py
       - name: Test Dazai 0.5 modules (sub-agents, sessions, todos, goals, self-check)
         run: python tests/test_dazai_v050.py
+      - name: Test Dazai 0.5.1 engine wiring (sub-agent runner with mock model, self-check flow, panel state)
+        run: python tests/test_dazai_v051.py
       - name: Refresh pnpm lockfile after package-name changes
         run: pnpm install --lockfile-only --no-frozen-lockfile
       - name: Commit prepared files
@@ -66,7 +72,7 @@ jobs:
           git config user.email "dazai-bot@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Apply Dazai Agent 0.5.0: parallel sub-agents, lightweight sessions, confidence todos, hill-climb goals, self-check [skip ci]"
+            git commit -m "Apply Dazai Agent 0.5.1: sub-agent runner wiring, live agents panel data, self-check in the final answer [skip ci]"
             git push
           fi
 
@@ -85,6 +91,8 @@ jobs:
         run: python tests/check_no_hermes.py
       - name: Test Dazai 0.5 modules
         run: python tests/test_dazai_v050.py
+      - name: Test Dazai 0.5.1 engine wiring
+        run: python tests/test_dazai_v051.py
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
