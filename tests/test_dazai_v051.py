@@ -196,6 +196,7 @@ class AnswerFlowTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
+        (self.root / "tests").mkdir()
         self.calls = []
 
         def runner(cmd, root, timeout):
