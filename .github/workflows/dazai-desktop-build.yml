@@ -49,6 +49,7 @@ jobs:
       - name: Prepare (0.5.2 installer release, 0.5.1 engine wiring, 0.5.0 orchestration, avatar model)
         run: |
           set -e
+          python .github/scripts/dazai_v052_pre.py
           python .github/scripts/dazai_v042_patch.py
           python .github/scripts/dazai_v042_fix.py
           python .github/scripts/dazai_prepare.py
