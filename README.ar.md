@@ -77,6 +77,11 @@
 الأدوات الجديدة: `spawn_subagent`، `list_subagents`، `agent_result`، `load_tools`، `sessions_status`، `todo_add`، `todo_confidence`، `todo_complete`، `todo_confirm`، `goal_set`، `goal_progress`، `selfcheck`، `finish_answer` — مربوطة في `tools/calls.py`، والتنفيذ في `dazai_agent/v050/` واللوحة في `apps/desktop/src/dazai-v050/`.
 
 
+## 0.5.2 — مثبّت ويندوز بملف واحد
+
+- **DazaiAgent-Setup-0.5.2.exe**: ملف تثبيت واحد ينزّل ويشتغل مباشرة، يثبّت التطبيق في %LOCALAPPDATA%\Programs\DazaiAgent ويضيف اختصارًا في قائمة ابدأ وعلى سطح المكتب مع أيقونة دزاي، ومعه أداة إزالة، ويشغّل التطبيق في النهاية.
+- **DazaiAgent-win-x64.zip**: النسخة المحمولة تُرفع جنبه في نفس الإصدار.
+
 ## 0.5.1 — ربط الميزات بالمحرك
 
 - **الوكلاء الفرعيون يعملون فعلًا**: كل وكيل فرعي يُشغَّل كنموذج حقيقي بنفس مزوّد وموديل المحادثة الرئيسية، بقائمة رسائل مستقلة خاصة به، وأدواته المسموحة فقط (shell/web/قراءة ملفات) وبنفس سياسة الموافقات.
@@ -99,7 +104,7 @@ pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-أو استخدم ملف `DazaiAgent-win-x64.zip` من GitHub Actions (workflow «Dazai Desktop (Windows)»)، وفكّه وشغّل `DazaiAgent.exe` (محمول بلا تثبيت، الإصدار 0.5.1).
+أو استخدم ملف `DazaiAgent-win-x64.zip` من GitHub Actions (workflow «Dazai Desktop (Windows)»)، وفكّه وشغّل `DazaiAgent.exe` (محمول بلا تثبيت، الإصدار 0.5.2).
 
 ## الاختبارات
 

@@ -1,7 +1,7 @@
 """Arabic labels for the Dazai 0.5 orchestration features."""
 from __future__ import annotations
 
-VERSION = "0.5.1"
+VERSION = "0.5.2"
 
 AGENT_STATE_LABELS = {
     "running": "يعمل",

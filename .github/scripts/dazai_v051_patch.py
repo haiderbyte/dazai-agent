@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = "0.5.1"
+VERSION = "0.5.2"
 
 RUN_AGENT_ANCHOR = "        init_agent(self, **init_kwargs)\n"
 RUN_AGENT_INSERT = (

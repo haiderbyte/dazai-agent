@@ -77,7 +77,7 @@ export interface V050State {
 }
 
 export const EMPTY_V050_STATE: V050State = {
-  version: '0.5.1',
+  version: '0.5.2',
   agents: [],
   sessions: { count: 0, active: 0, idle: 0, items: [] },
   todos: [],

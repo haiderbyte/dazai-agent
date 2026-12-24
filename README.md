@@ -132,6 +132,11 @@ Dazai Agent is a desktop app and AI agent that runs on your machine, with an Ara
 - **Self-check pass**: before finalizing an answer after file edits, the project's tests run when present and their result is reported.
 
 
+### Dazai 0.5.2 single-file Windows installer
+
+- **DazaiAgent-Setup-0.5.2.exe**: one file to download and run; installs to `%LOCALAPPDATA%\Programs\DazaiAgent` with Start menu and desktop shortcuts (Dazai icon), an uninstaller, and an option to launch the app at the end.
+- **DazaiAgent-win-x64.zip**: the portable build is still published beside it.
+
 ### Dazai 0.5.1 engine wiring
 
 - **Sub-agents really run**: each sub-agent runs a real model call on the main chat's provider/model with its own small message list, whitelisted tools (shell/web/file read) and the same approval policy; its summary returns to the main conversation as a ready note.
@@ -146,7 +151,7 @@ The app ships as a portable build with no installer:
 2. Download `DazaiAgent-win-x64.zip` from the **Artifacts** section (requires a GitHub sign-in; artifacts expire after 90 days).
 3. Unzip it and run `win-unpacked\DazaiAgent.exe`.
 
-Current version: 0.5.1. To run the CLI instead of the desktop app:
+Current version: 0.5.2. To run the CLI instead of the desktop app:
 
 ```powershell
 python scripts\dazai_setup.py
