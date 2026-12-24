@@ -158,11 +158,12 @@ def build_engine_runner(
             "tool_progress_callback": on_progress,
         }
         kwargs.update(_connection_from_agent(agent))
-        if child_factory is None:
+        factory = child_factory
+        if factory is None:
             from run_agent import AIAgent
 
-            child_factory = AIAgent
-        child = child_factory(**kwargs)
+            factory = AIAgent
+        child = factory(**kwargs)
         try:
             kept = filter_child_tools(child, tools)
             if not kept and getattr(child, "tools", None):
