@@ -58,7 +58,12 @@ class DazaiRuntime:
         self.todos = ConfidenceTodoList()
         self.goals = GoalTracker()
         self.selfcheck = SelfCheckPass(root=project_root, runner=test_runner)
+        self.notifier: Optional[Callable[[str], Any]] = None
+        self.ready_messages: list[str] = []
         self._lock = threading.RLock()
+
+    def set_notifier(self, notifier: Optional[Callable[[str], Any]]) -> None:
+        self.notifier = notifier
 
     def snapshot(self) -> dict[str, Any]:
         return {
@@ -69,6 +74,7 @@ class DazaiRuntime:
             "goal": self.goals.snapshot(),
             "selfcheck": self.selfcheck.last.as_dict(),
             "edited_files": list(self.selfcheck.edited_files),
+            "ready_messages": len(self.ready_messages),
         }
 
     def save(self) -> None:
@@ -79,6 +85,26 @@ class DazaiRuntime:
             os.replace(tmp, self.state_path)
         except Exception:
             pass
+
+    def _subagent_done(self, info: dict[str, Any]) -> None:
+        """A sub-agent finished: keep a short ready note for the main conversation."""
+        result = str(info.get("result") or info.get("error") or "").strip()
+        if len(result) > 600:
+            result = result[:600].rstrip() + "…"
+        goal = str(info.get("goal") or "")
+        if len(goal) > 80:
+            goal = goal[:80].rstrip() + "…"
+        state_label = info.get("state_label") or info.get("state") or ""
+        text = f"الوكيل الفرعي {info.get('id')} ({state_label}): {goal} — {result}".strip()
+        with self._lock:
+            self.ready_messages.append(text)
+        notifier = self.notifier
+        if notifier is not None:
+            try:
+                notifier(text)
+            except Exception:
+                pass
+        self.save()
 
     def dispatch(
         self,
@@ -96,6 +122,10 @@ class DazaiRuntime:
         )
         with self._lock:
             result = self._dispatch_inner(str(tool_name), payload, sid)
+            ready = list(self.ready_messages) if self.ready_messages else []
+            self.ready_messages.clear()
+        if ready and isinstance(result, dict) and not result.get("subagent_messages"):
+            result["subagent_messages"] = ready
         self.save()
         return result
 
@@ -115,10 +145,16 @@ class DazaiRuntime:
                     self.runner,
                     tools=list(tools),
                     timeout=args.get("timeout", args.get("timeout_s")),
+                    on_complete=self._subagent_done,
                 )
             except SubAgentLimitError as exc:
                 return {"error": str(exc)}
-            return {"id": task.id, "state": task.state, "state_label": task.snapshot()["state_label"]}
+            return {
+                "id": task.id,
+                "state": task.state,
+                "state_label": task.snapshot()["state_label"],
+                "note": "الوكيل يعمل في الخلفية؛ ستصل نتيجته كرسالة مع أول أداة تالية أو عبر agent_result.",
+            }
 
         if name == "list_subagents":
             return {"agents": self.agents.list()}

@@ -109,6 +109,7 @@ class SubAgentPool:
         runner: Runner,
         tools: Optional[list[str]] = None,
         timeout: Optional[float] = None,
+        on_complete: Optional[Callable[[dict[str, Any]], None]] = None,
     ) -> SubAgentTask:
         if not self._slots.acquire(blocking=False):
             raise SubAgentLimitError(f"sub-agent limit reached ({self.max_workers} running)")
@@ -124,7 +125,7 @@ class SubAgentPool:
             with self._lock:
                 self._tasks[task.id] = task
                 self._order.append(task.id)
-            self._executor.submit(self._run, task, runner, context)
+            self._executor.submit(self._run, task, runner, context, on_complete)
             return task
         except Exception:
             self._slots.release()
@@ -137,7 +138,8 @@ class SubAgentPool:
 
         return report
 
-    def _run(self, task: SubAgentTask, runner: Runner, context: MiniContext) -> None:
+    def _run(self, task: SubAgentTask, runner: Runner, context: MiniContext,
+             on_complete: Optional[Callable[[dict[str, Any]], None]] = None) -> None:
         box: dict[str, Any] = {}
 
         def target() -> None:
@@ -162,6 +164,11 @@ class SubAgentPool:
                     task.state = "done"
                     task.result = str(box.get("result", "")).strip()
         finally:
+            if on_complete is not None:
+                try:
+                    on_complete(task.snapshot())
+                except Exception:
+                    pass
             task.done.set()
             self._slots.release()
 
