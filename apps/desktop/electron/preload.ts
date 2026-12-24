@@ -346,6 +346,13 @@ contextBridge.exposeInMainWorld('dazaiDesktop', {
       return () => ipcRenderer.removeListener('dazai:dazai:approval-request', listener)
     },
     diagnostics: () => ipcRenderer.invoke('dazai:dazai:diagnostics'),
+    v050State: () => ipcRenderer.invoke('dazai:dazai:v050-state:get'),
+    onV050State: callback => {
+      const listener = (_event, payload) => callback(payload)
+      ipcRenderer.on('dazai:dazai:v050-state', listener)
+
+      return () => ipcRenderer.removeListener('dazai:dazai:v050-state', listener)
+    },
     openSettings: () => ipcRenderer.invoke('dazai:dazai:open-settings'),
     openCompanion: () => ipcRenderer.invoke('dazai:dazai:companion:open'),
     companionIgnoreMouse: ignore => ipcRenderer.send('dazai:dazai:companion:ignore-mouse', Boolean(ignore)),

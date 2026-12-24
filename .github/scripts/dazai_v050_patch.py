@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-r'''Dazai Agent 0.5.0: apply the existing-file changes for the jcode-inspired round.
+r'''Dazai Agent 0.5.1: apply the existing-file changes for the jcode-inspired round.
 
 Idempotent; run from the repository root:  python .github/scripts/dazai_v050_patch.py
 It patches tools/calls.py (new tool hooks + file-edit tracking), package.json and
-the prepare/rebrand scripts to version 0.5.0, the 0.4.2 patch README anchors, and
+the prepare/rebrand scripts to version 0.5.1, the 0.4.2 patch README anchors, and
 the README.ar.md / README.md feature lists. New modules, tests and the desktop
 panel are committed in the same round.
 '''
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 
 CALLS_HELPERS = r'''_DAZAI_V050_TOOL_NAMES = {
     "spawn_subagent",
@@ -94,7 +94,7 @@ CALLS_INSERT_EDIT = (
 )
 
 AR_FEATURES = (
-    "\n## 0.5.0 — أفكار من jcode (MIT)\n\n"
+    "\n## 0.5.1 — أفكار من jcode (MIT)\n\n"
     "خمس إضافات على نمط jcode (jcode.sh، رخصة MIT)، عربية أولًا:\n\n"
     "- **وكلاء متوازيون**: الوكيل يشغّل وكلاء فرعيين في الخلفية (حتى 4 معًا) لكل واحد سياق مصغّر "
     "وقائمة أدوات مسموحة ومهلة، يبلّغون عن التقدّم ويرجعون النتيجة للمحادثة، ولوحة «الوكلاء» تعرض "
@@ -202,16 +202,16 @@ def patch_version_scripts(changed: list[str]) -> None:
             path.write_text(new, encoding="utf-8")
             changed.append(rel)
     rel = ".github/scripts/dazai_v042_patch.py"
-    replace_all(rel, '"الإصدار الحالي 0.4.2."', '"الإصدار الحالي 0.5.0."', changed)
-    replace_all(rel, '"Current version: 0.4.2."', '"Current version: 0.5.0."', changed)
+    replace_all(rel, '"الإصدار الحالي 0.4.2."', '"الإصدار الحالي 0.5.1."', changed)
+    replace_all(rel, '"Current version: 0.4.2."', '"Current version: 0.5.1."', changed)
 
 
 def patch_readmes(changed: list[str]) -> None:
     rel = "README.ar.md"
     text = read(rel)
-    if "## 0.5.0" not in text and "## التشغيل على ويندوز" in text:
+    if "## 0.5.1" not in text and "## التشغيل على ويندوز" in text:
         text = text.replace("## التشغيل على ويندوز", AR_FEATURES + "## التشغيل على ويندوز", 1)
-    text = text.replace("الإصدار 0.3.0", "الإصدار 0.5.0")
+    text = text.replace("الإصدار 0.3.0", "الإصدار 0.5.1")
     if "python tests/test_dazai_v050.py" not in text:
         text = text.replace(
             "python tests/test_dazai_policy.py\n",
@@ -224,8 +224,8 @@ def patch_readmes(changed: list[str]) -> None:
 
     rel = "README.md"
     text = read(rel)
-    text = text.replace("الإصدار الحالي 0.4.2.", "الإصدار الحالي 0.5.0.")
-    text = text.replace("Current version: 0.4.2.", "Current version: 0.5.0.")
+    text = text.replace("الإصدار الحالي 0.4.2.", "الإصدار الحالي 0.5.1.")
+    text = text.replace("Current version: 0.4.2.", "Current version: 0.5.1.")
     if "Dazai 0.5 orchestration" not in text:
         install_anchor = "### Install on Windows"
         bullet_anchor = "- **Subagents**: parallel work in isolated sessions.\n"
@@ -248,7 +248,7 @@ def main() -> int:
     patch_package_json(changed)
     patch_version_scripts(changed)
     patch_readmes(changed)
-    print("0.5.0 patch changed:" if changed else "0.5.0 patch already applied")
+    print("0.5.1 patch changed:" if changed else "0.5.1 patch already applied")
     for item in changed:
         print(f"  {item}")
     return 0

@@ -76,6 +76,13 @@
 
 الأدوات الجديدة: `spawn_subagent`، `list_subagents`، `agent_result`، `load_tools`، `sessions_status`، `todo_add`، `todo_confidence`، `todo_complete`، `todo_confirm`، `goal_set`، `goal_progress`، `selfcheck`، `finish_answer` — مربوطة في `tools/calls.py`، والتنفيذ في `dazai_agent/v050/` واللوحة في `apps/desktop/src/dazai-v050/`.
 
+
+## 0.5.1 — ربط الميزات بالمحرك
+
+- **الوكلاء الفرعيون يعملون فعلًا**: كل وكيل فرعي يُشغَّل كنموذج حقيقي بنفس مزوّد وموديل المحادثة الرئيسية، بقائمة رسائل مستقلة خاصة به، وأدواته المسموحة فقط (shell/web/قراءة ملفات) وبنفس سياسة الموافقات.
+- **نتائج الوكلاء ترجع للمحادثة**: عند اكتمال وكيل تصل خلاصته كرسالة مع أول أداة تالية، ولوحة «الوكلاء» تقرأ `v050-state.json` مباشرة وتتحدّث لحظيًا مع تحديث دوري احتياطي.
+- **الفحص الذاتي في الجواب العادي**: إذا عدّل الوكيل ملفات، يُشغَّل فحص المشروع تلقائيًا ويُلحق ناتجه بالرد النهائي.
+
 ## التشغيل على ويندوز
 
 ```powershell
@@ -92,7 +99,7 @@ pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-أو استخدم ملف `DazaiAgent-win-x64.zip` من GitHub Actions (workflow «Dazai Desktop (Windows)»)، وفكّه وشغّل `DazaiAgent.exe` (محمول بلا تثبيت، الإصدار 0.5.0).
+أو استخدم ملف `DazaiAgent-win-x64.zip` من GitHub Actions (workflow «Dazai Desktop (Windows)»)، وفكّه وشغّل `DazaiAgent.exe` (محمول بلا تثبيت، الإصدار 0.5.1).
 
 ## الاختبارات
 
@@ -100,6 +107,7 @@ pnpm run dev
 PYTHONPATH=. python tests/test_dazai_bridge.py
 python tests/test_dazai_policy.py
 python tests/test_dazai_v050.py
+python tests/test_dazai_v051.py
 cd apps/desktop && pnpm vitest run electron/dazai-guardbox.test.ts electron/dazai-hotkeys.test.ts electron/dazai-companion-config.test.ts
 ```
 

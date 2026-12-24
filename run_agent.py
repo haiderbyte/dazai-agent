@@ -293,6 +293,14 @@ class AIAgent(
         from dazai_cli.profiles_run_elsewhere import require_home_runs_here
         require_home_runs_here()  # no agent on this host for a profile a plugin runs elsewhere
         init_agent(self, **init_kwargs)
+        # Dazai Agent 0.5.1: register the real sub-agent runner with the 0.5 runtime.
+        if getattr(self, "platform", None) != "subagent" and not getattr(self, "_dazai_subagent", False):
+            try:
+                from dazai_agent.v050.engine_runner import configure_engine
+
+                configure_engine(self)
+            except Exception:
+                pass
 
     def _get_session_db_for_recall(self):
         """The agent's store for recall, opening the current home's store when no ``session_db`` was passed so the

@@ -37,6 +37,8 @@ const APPROVALS_DIR = 'dazai-approvals'
 const PENDING_DIR = 'pending'
 const DESKTOP_MARKER = '.desktop-active'
 const APPROVAL_POLL_MS = 600
+const V050_STATE_FILE = 'v050-state.json'
+const V050_POLL_MS = 400
 const HEARTBEAT_MS = 10_000
 const APPROVAL_STALE_MS = 10 * 60 * 1000
 const COMPANION_SIZE = 140
@@ -95,6 +97,9 @@ export interface DazaiCompanionBridge {
 
 export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): DazaiCompanionBridge {
   const configFile = path.join(deps.dazaiHome, DAZAI_CONFIG_FILE)
+  const v050StateFile = path.join(deps.dazaiHome, V050_STATE_FILE)
+  let lastV050Raw = ''
+  let v050Watcher: ((curr: fs.Stats, prev: fs.Stats) => void) | null = null
   const approvalsRoot = path.join(deps.dazaiHome, APPROVALS_DIR)
   const pendingDir = path.join(approvalsRoot, PENDING_DIR)
   const markerFile = path.join(approvalsRoot, DESKTOP_MARKER)
@@ -686,6 +691,46 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
     })
   }
 
+  function readV050State(): unknown {
+    try {
+      const raw = fs.readFileSync(v050StateFile, 'utf8')
+
+      return raw.trim() ? JSON.parse(raw) : null
+    } catch {
+      return null
+    }
+  }
+
+  function broadcastV050State(): void {
+    let raw = ''
+
+    try {
+      raw = fs.readFileSync(v050StateFile, 'utf8')
+    } catch {
+      return
+    }
+
+    if (!raw.trim() || raw === lastV050Raw) {
+      return
+    }
+
+    let parsed: unknown = null
+
+    try {
+      parsed = JSON.parse(raw)
+    } catch {
+      return
+    }
+
+    lastV050Raw = raw
+
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (!win.isDestroyed()) {
+        win.webContents.send('dazai:dazai:v050-state', parsed)
+      }
+    }
+  }
+
   // IPC must exist before any window loads its renderer.
   ipcMain.handle('dazai:dazai:config:get', () => snapshot())
   ipcMain.handle('dazai:dazai:config:set', (_event, patch) => {
@@ -713,6 +758,7 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
     return { ok: true }
   })
   ipcMain.handle('dazai:dazai:diagnostics', () => diagnostics())
+  ipcMain.handle('dazai:dazai:v050-state:get', () => readV050State())
   ipcMain.handle('dazai:dazai:open-settings', () => {
     openSettingsWindow()
 
@@ -827,6 +873,14 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
         }
       }
       fs.watchFile(configFile, { interval: 1500, persistent: false }, configWatcher)
+      v050Watcher = (curr: fs.Stats, prev: fs.Stats) => {
+        if (curr.mtimeMs === prev.mtimeMs) {
+          return
+        }
+        broadcastV050State()
+      }
+      fs.watchFile(v050StateFile, { interval: V050_POLL_MS, persistent: false }, v050Watcher)
+      broadcastV050State()
       app.on('will-quit', () => {
         api.dispose()
       })
@@ -880,6 +934,11 @@ export function createDazaiCompanionBridge(deps: DazaiCompanionBridgeDeps): Daza
       if (configWatcher) {
         fs.unwatchFile(configFile, configWatcher)
         configWatcher = null
+      }
+
+      if (v050Watcher) {
+        fs.unwatchFile(v050StateFile, v050Watcher)
+        v050Watcher = null
       }
 
       hotkeys.dispose()

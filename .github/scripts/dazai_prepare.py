@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the Dazai Desktop defaults, assets and 0.5.0 avatar model.
+"""Apply the Dazai Desktop defaults, assets and 0.5.1 avatar model.
 
 Idempotent: safe to run on every CI job and on a fresh clone. Downloads the
 small JPG derivatives of the owner's mascot art from the public
@@ -8,9 +8,9 @@ Dazai `.iki` puppet model from the committed base art
 (apps/desktop/src/assets/dazai/dazai_base.png) with
 `.github/scripts/dazai_model.py`, then patches the desktop sources in place:
 
-  * apps/desktop/src/assets/dazai/dazai.iki                 (0.5.0 model)
+  * apps/desktop/src/assets/dazai/dazai.iki                 (0.5.1 model)
   * apps/desktop/src/i18n/languages.ts                       (Arabic default)
-  * apps/desktop/package.json                                (Dazai Agent, 0.5.0)
+  * apps/desktop/package.json                                (Dazai Agent, 0.5.1)
   * apps/desktop/electron/secret-storage-policy.ts           (DPAPI default)
   * apps/desktop/src/entry.ts                                (mount companion)
 
@@ -106,7 +106,7 @@ def build_model() -> list[str]:
         target.write_bytes(data)
         changed.append(MODEL_PATH)
     manifest = {
-        "generator": "dazai_model.py@0.5.0",
+        "generator": "dazai_model.py@0.5.1",
         "parts": len(model["parts"]),
         "parameters": len(model["parameters"]),
         "expressions": [e["id"] for e in model["expressions"]],
@@ -149,7 +149,7 @@ def patch_package_json() -> bool:
     for key, value in (
         ("name", "dazai-agent"),
         ("productName", "Dazai Agent"),
-        ("version", "0.5.0"),
+        ("version", "0.5.1"),
         ("description", "Native desktop shell for Dazai Agent."),
     ):
         if data.get(key) != value:

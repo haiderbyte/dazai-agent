@@ -23,14 +23,23 @@ function readStoredState(): V050State {
   }
 }
 
-function bridgeStateReader(): (() => Promise<unknown>) | null {
+type V050Bridge = {
+  v050State?: () => Promise<unknown>
+  onV050State?: (callback: (raw: unknown) => void) => (() => void) | void
+}
+
+function bridgeApi(): V050Bridge | null {
   if (typeof window === 'undefined') {
     return null
   }
 
-  const desktop = (window as unknown as { dazaiDesktop?: { dazai?: { v050State?: () => Promise<unknown> } } })
-    .dazaiDesktop
-  const reader = desktop?.dazai?.v050State
+  const desktop = (window as unknown as { dazaiDesktop?: { dazai?: V050Bridge } }).dazaiDesktop
+
+  return desktop?.dazai ?? null
+}
+
+function bridgeStateReader(): (() => Promise<unknown>) | null {
+  const reader = bridgeApi()?.v050State
 
   return typeof reader === 'function' ? reader : null
 }
@@ -56,20 +65,45 @@ export function DazaiV050Panel() {
 
   useEffect(() => {
     reload()
+    const applyRaw = (raw: unknown) => {
+      if (!raw || typeof raw !== 'object') {
+        return
+      }
+
+      const next = normalizeV050State(raw)
+      setState(next)
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+      } catch {
+        // ignore storage failures
+      }
+    }
     const onState = (event: Event) => {
       const detail = (event as CustomEvent).detail
 
       if (detail && typeof detail === 'object') {
-        const next = normalizeV050State(detail)
-        setState(next)
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-        } catch {
-          // ignore storage failures
-        }
+        applyRaw(detail)
       }
     }
     const onStorage = () => reload()
+    const bridge = bridgeApi()
+    let unsubscribe: (() => void) | void
+    if (bridge && typeof bridge.onV050State === 'function') {
+      unsubscribe = bridge.onV050State(applyRaw)
+    }
+    // Fallback polling: picks up state changes even when no push arrives.
+    const timer = window.setInterval(() => {
+      const reader = bridgeStateReader()
+      if (reader) {
+        reader()
+          .then(raw => {
+            if (raw && typeof raw === 'object') {
+              applyRaw(raw)
+            }
+          })
+          .catch(() => {})
+      }
+    }, 1500)
 
     window.addEventListener(STATE_EVENT, onState)
     window.addEventListener('storage', onStorage)
@@ -77,6 +111,10 @@ export function DazaiV050Panel() {
     return () => {
       window.removeEventListener(STATE_EVENT, onState)
       window.removeEventListener('storage', onStorage)
+      window.clearInterval(timer)
+      if (typeof unsubscribe === 'function') {
+        unsubscribe()
+      }
     }
   }, [reload])
 

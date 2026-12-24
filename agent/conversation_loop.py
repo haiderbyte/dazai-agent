@@ -1813,6 +1813,32 @@ def _run_conversation_turn(
 
 
 @turn_retry_receipt.turn_scoped
+def _dazai_v051_finish_answer(agent: Any, result: Any) -> Any:
+    """0.5.1: append the self-check test result to an answer that edited files."""
+    try:
+        if not isinstance(result, dict) or result.get("failed") or result.get("interrupted"):
+            return result
+        text = result.get("final_response")
+        if not isinstance(text, str) or not text.strip():
+            return result
+        from dazai_agent.v050.engine_runner import apply_selfcheck_to_answer
+
+        updated = apply_selfcheck_to_answer(text, agent)
+        if updated and updated != text:
+            result["final_response"] = updated
+            messages = result.get("messages")
+            if (
+                isinstance(messages, list)
+                and messages
+                and isinstance(messages[-1], dict)
+                and messages[-1].get("role") == "assistant"
+            ):
+                messages[-1]["content"] = updated
+    except Exception:
+        pass
+    return result
+
+
 def run_conversation(
     agent,
     user_message: Any,
@@ -1893,6 +1919,7 @@ def run_conversation(
     _close_durable_failed_turn(agent, result)
     from agent.reply_delivery import export_pending_reply
     export_pending_reply(agent, result)
+    result = _dazai_v051_finish_answer(agent, result)
     return result
 
 

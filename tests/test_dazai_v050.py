@@ -300,7 +300,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(loaded["loaded"], ["web_search"])
 
         snapshot = self.runtime.snapshot()
-        self.assertEqual(snapshot["version"], "0.5.0")
+        self.assertEqual(snapshot["version"], "0.5.1")
         self.assertEqual(snapshot["sessions"]["count"], 1)
         self.assertTrue((self.root / "v050-state.json").exists())
 
