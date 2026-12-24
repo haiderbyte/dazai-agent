@@ -117,6 +117,7 @@ class SelfCheckPass:
         self.timeout = float(timeout)
         self.edited_files: list[str] = []
         self.last = SelfCheckResult()
+        self._ran_for: set[str] = set()
 
     def note_edit(self, path: str) -> None:
         cleaned = str(path or "").strip()
@@ -125,7 +126,7 @@ class SelfCheckPass:
 
     @property
     def has_edits(self) -> bool:
-        return bool(self.edited_files)
+        return any(path not in self._ran_for for path in self.edited_files)
 
     def run(self, command: Optional[list[str]] = None) -> SelfCheckResult:
         self.last = run_checks(self.root, runner=self.runner, timeout=self.timeout, command=command)
@@ -133,10 +134,11 @@ class SelfCheckPass:
 
     def finish(self, answer: str, command: Optional[list[str]] = None) -> str:
         text = str(answer or "")
-        if not self.has_edits:
+        pending = [path for path in self.edited_files if path not in self._ran_for]
+        if not pending:
             return text
-        if not self.last.ran:
-            self.run(command=command)
+        self.run(command=command)
+        self._ran_for.update(pending)
         if self.last.summary and self.last.summary not in text:
             return f"{text}\n\n{self.last.summary}".strip()
         return text
